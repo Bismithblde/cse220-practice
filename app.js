@@ -1,3 +1,6 @@
+import {openDebugger} from './debugger.js'
+import {openExam} from './exam.js'
+import {customPanel,difference,openSheet} from './study.js'
 import {setupImport} from './import-ui.js';
 import {createEditor} from './editor.js';
 import {
@@ -68,25 +71,43 @@ const revealed = new Map();
 const results = new Map();
 const language = {c:'C', mips:'MIPS'};
 const key = () => current.id + ':' + lang;
-const solved = id => read('solved:' + id, false);
-
+let track = '';
+let route = [];
+function solved(id,which){
+  const accepted=lang=>read('passed:'+id+':'+lang,false) ||
+    read('history:'+id,[]).some(entry=>entry.lang===lang && entry.status==='Accepted');
+  return which ? accepted(which) : read('solved:'+id,false) || accepted('c') || accepted('mips');
+}
 function progress() {
-  const count = problems.filter(p => solved(p.id)).length;
-  $('count').textContent = count + ' / ' + problems.length + ' Solved';
-  $('ring').style.setProperty('--percent', count / problems.length * 100 + '%');
+  const available = problems.filter(p=>p.starter[lang]);
+  const count = available.filter(p=>solved(p.id,lang)).length;
+  $('count').textContent = language[lang]+' · '+count+' / '+available.length+' Solved';
+  $('ring').style.setProperty('--percent', count / available.length * 100 + '%');
   if ($('drawer').open) list();
+}
+function matchingProblems(){
+  const query=$('query').value.trim().toLowerCase();
+  return problems.filter(p=>(!track || p.starter[track]) &&
+    (p.id+' '+p.title+' '+p.topic).toLowerCase().includes(query) &&
+    ['topic','difficulty'].every(f=>!$(f).value || $(f).value===p[f]) &&
+    (!$('status').value || solved(p.id,track)===($('status').value==='Solved')));
 }
 function list() {
   const items = $('items');
   items.replaceChildren();
-  const query = $('query').value.trim().toLowerCase();
-  for (const p of problems) {
-    const done = solved(p.id);
+  for(const button of $('tracks').children){
+    const value=button.dataset.track;
+    const bank=problems.filter(p=>!value||p.starter[value]);
+    button.textContent=(language[value]||'All')+'  '+bank.filter(p=>solved(p.id,value)).length+'/'+bank.length;
+    button.ariaPressed=String(track===value);
+  }
+  const matches=matchingProblems();
+  for (const p of matches) {
+    const done = solved(p.id,track);
     const title = p.id + '. ' + p.title;
-    if (!(title + ' ' + p.topic).toLowerCase().includes(query)
-      || ['topic','difficulty'].some(f => $(f).value && $(f).value !== p[f])
-      || ($('status').value && done !== ($('status').value === 'Solved'))) continue;
     const button = action(items, title, () => {
+      route=matches;
+      if(track)save('lang',track);
       $('drawer').close();
       choose(p);
     });
@@ -95,10 +116,23 @@ function list() {
     button.prepend(mark);
     button.ariaCurrent = String(current === p);
     button.ariaLabel = title + (done ? ', Solved' : ', Unsolved');
-    add(button, 'span', p.difficulty, 'end ' + p.difficulty);
+    add(button,'span',Object.keys(p.starter).map(l=>language[l]+(solved(p.id,l)?' ✓':'')).join(' · '),'end supported');
+    add(button, 'span', p.difficulty, p.difficulty);
   }
   if (!items.childElementCount) add(items, 'p', 'No matching problems.');
 }
+for(const button of $('tracks').children)button.onclick=()=>{
+  track=button.dataset.track;
+  $('topic').value='';
+  list();
+};
+$('clearFilters').onclick=()=>{
+  for(const id of ['topic','query','status','difficulty'])$(id).value='';
+  track='';
+  route=problems;
+  navigation();
+  list();
+};
 $('drawer').oninput = list;
 $('progress').onclick = $('list').onclick = () => {
   list();
@@ -106,8 +140,29 @@ $('progress').onclick = $('list').onclick = () => {
   $('query').select();
 };
 $('keys').onclick = () => $('shortcuts').showModal();
-$('prev').onclick = () => choose(problems[problems.indexOf(current)-1]);
-$('next').onclick = () => choose(problems[problems.indexOf(current)+1]);
+$('prev').onclick = () => choose(route[route.indexOf(current)-1]);
+$('next').onclick = () => choose(route[route.indexOf(current)+1]);
+function navigation(){
+  if(!route.includes(current))route=problems;
+  $('prev').disabled = route[0] === current;
+  $('next').disabled = route.at(-1) === current;
+}
+$('mock').onclick=$('drawerExam').onclick=()=>{
+  $('drawer').close();
+  openExam(problems);
+};
+$('cheat').onclick=()=>openSheet(lang);
+document.addEventListener('keydown',event=>{
+  if(event.altKey && event.code==='KeyR' && current && !document.querySelector('dialog[open]')){
+    event.preventDefault();
+    openSheet(lang);
+  }
+});
+$('debug').onclick=()=>{
+  const index=selectedCase.get(current.id)??0;
+  const input=index<0 ? read('input:'+current.id,'') : current.examples[index].input;
+  openDebugger({code:editor.getCode(),input});
+};
 
 function page(name) {
   main.dataset.page = name;
@@ -118,6 +173,8 @@ for (const b of $('mobile').children) b.onclick = () => page(b.dataset.page);
 function loadEditor() {
   const draft = 'draft:' + key();
   const code = read(draft, current.starter[lang]);
+  $('memoryCheck').hidden=lang!=='c';
+  $('debug').hidden=lang!=='mips';
   $('lang').value = lang;
   $('compiler').textContent = lang === 'c' ? 'GCC C17' : 'MARS 4.5';
   if (editor) editor.setCode(code, lang);
@@ -134,11 +191,10 @@ function choose(p) {
     option.disabled = !Object.hasOwn(p.starter, option.value);
   }
   const preferred = read('lang', 'c');
-  lang = Object.hasOwn(p.starter, preferred) ? preferred : 'c';
+  lang = Object.hasOwn(p.starter, preferred) ? preferred : Object.keys(p.starter)[0];
   save('current', p.id);
   document.title = p.title + ' · CSE 220';
-  $('prev').disabled = problems[0] === p;
-  $('next').disabled = problems.at(-1) === p;
+  navigation();
   expand(false);
   page('problem');
   loadEditor();
@@ -149,7 +205,8 @@ $('lang').onchange = () => {
   lang = $('lang').value;
   save('lang', lang);
   loadEditor();
-  if (section === 'solution') showSection(section);
+  progress();
+  if (['solution','description'].includes(section)) showSection(section);
 };
 $('copy').onclick = () => copy(editor.getCode());
 $('reset').onclick = () => {
@@ -203,7 +260,7 @@ function description() {
   add(metadata, 'span', current.difficulty, 'badge ' + current.difficulty);
   add(metadata, 'span', current.topic, 'badge').prepend(icon('Tag'));
   if (current.custom) add(metadata, 'span', 'Imported', 'badge');
-  if (solved(current.id)) add(metadata, 'span', 'Solved', 'row end success').prepend(icon('CircleCheck'));
+  if (solved(current.id,lang)) add(metadata, 'span', 'Solved', 'row end success').prepend(icon('CircleCheck'));
   if (isProject(current)) stages();
   for (const paragraph of current.description.split(/\n\n+/)) add(content, 'p', paragraph);
   current.examples.forEach((example, i) => {
@@ -263,6 +320,18 @@ function historyView() {
     add(summary,'b',entry.status,entry.status === 'Accepted' ? 'success' : 'failure');
     summary.append(' · ' + language[entry.lang] + ' · ' + entry.passed + '/' + entry.total + ' passed');
     add(summary,'small',new Date(entry.date).toLocaleString() + ' · ' + entry.ms + ' ms');
+    const actions=add(details,'div',null,'row');
+    action(actions,'Copy',()=>copy(entry.code));
+    action(actions,'Restore',()=>{
+      if(!confirm('Replace your '+language[entry.lang]+' draft with this submission?'))return;
+      lang=entry.lang;
+      save('lang',lang);
+      save('draft:'+key(),entry.code);
+      loadEditor();
+      page('code');
+      progress();
+      editor.focus();
+    });
     add(details,'pre',entry.code);
   }
 }
@@ -289,14 +358,15 @@ function testcases() {
     const button = action(row,label,() => {
       selectedCase.set(current.id,index);
       showTests('testcase');
-      if (index === -1) $('stdin').focus();
+      if (index === -1) $('stdin')?.focus();
     });
     button.ariaPressed = String(selected === index);
     return button;
   }
   current.examples.forEach((_,i) => tab('Case ' + (i+1),i));
-  if (!isProject(current)) tab('Custom',-1).prepend(icon('Plus'));
+  tab('Custom',-1).prepend(icon('Plus'));
   if (selected === -1) {
+    if(isProject(current))return customPanel({panel,problem:current,add,action,read,save,notify});
     const storageKey = 'input:' + current.id;
     add(panel,'label','Input').htmlFor = 'stdin';
     const input = add(panel,'textarea');
@@ -320,7 +390,7 @@ function verdict(index) {
   const custom = status === 'Finished';
   add(row,'h2',status,custom ? '' : status === 'Accepted' ? 'success' : 'failure');
   if (total != null) add(row,'small',(custom ? '' : passed + '/' + total + ' passed · ') + ms + ' ms');
-  if (error) add(panel,'pre',error,'failure');
+  if (error && !cases.length) add(panel,'pre',error,'failure');
   if (!cases.length) return;
   if (index == null) index = Math.max(0,cases.findIndex(c => !c.ok));
   if (!custom) {
@@ -334,7 +404,21 @@ function verdict(index) {
     });
   }
   const c = cases[index];
-  if (c.error && c.error !== error) add(panel,'pre',c.error,'failure');
+  if (c.error || c.warnings) {
+    const text=c.error||c.warnings;
+    const advice=[
+      [/LeakSanitizer/,'Check which allocations still need free() on this path.'],
+      [/use-after-free/,'A pointer was used after its allocation was freed. Check aliases as well.'],
+      [/overflow|out of bounds/,'Check array bounds, buffer capacity and arithmetic ranges at this line.'],
+      [/null pointer/,'Check the pointer before dereferencing it.']
+    ].find(([pattern])=>pattern.test(text));
+    if(advice)add(panel,'p',advice[1]);
+    const lines=new Set(Array.from(text.matchAll(/main\.c:(\d+)|main\.asm line (\d+)/g),m=>Number(m[1]||m[2])));
+    const links=add(panel,'div',null,'row diagnostic');
+    for(const line of lines)action(links,'Line '+line,()=>{page('code');editor.jump(line)});
+    add(panel,'pre',text,c.error?'failure':'warnings');
+  }
+  if(!c.ok && !c.error && c.expected!=null)difference(panel,c.actual,c.expected,add);
   if (!custom) inputs(c, field);
   field(outputLabel(),c.actual);
   if (c.expected != null) field(outputLabel(true),c.expected);
@@ -369,7 +453,7 @@ const setupTitles = {
 };
 let launcherDetected = false, launcherTimer, launcherRequest;
 function updateActions() {
-  $('run').disabled = $('submit').disabled = busy || !setup.hidden;
+  $('debug').disabled = $('run').disabled = $('submit').disabled = busy || !setup.hidden;
 }
 function showSetup(state, message) {
   const pending = state === 'checking' || state === 'installing';
@@ -432,7 +516,13 @@ async function execute(submit) {
   const target = key();
   const mode = submit ? 'submit' : selectedCase.get(id) === -1 ? 'custom' : 'run';
   const body = {id,lang,code:editor.getCode(),mode};
-  if (mode === 'custom') body.input = read('input:' + id,'');
+  if (mode === 'custom') {
+    if(isProject(current)){
+      const {args,fixture}=read('files:'+id,current.examples[0]);
+      Object.assign(body,{args,fixture});
+    }else body.input = read('input:' + id,'');
+  }
+  if(!submit && lang==='c')body.diagnostics=$('checkC').checked;
   busy = true;
   updateActions();
   results.set(target,{pending:submit ? 'Submitting…' : 'Running…'});
@@ -451,7 +541,7 @@ async function execute(submit) {
       const historyKey = 'history:' + id;
       const entry = {status,passed,total,ms,lang:body.lang,code:body.code,date:Date.now()};
       save(historyKey,[entry,...read(historyKey,[])].slice(0,50));
-      if (status === 'Accepted') save('solved:' + id,true);
+      if (status === 'Accepted') save('passed:'+target,true);
       progress();
       if (current.id === id && ['description','history'].includes(section)) {
         const scroll = content.scrollTop;

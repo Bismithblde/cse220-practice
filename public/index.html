@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>CSE 220 Practice</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/exam.css">
+  <link rel="stylesheet" href="/debugger.css">
   <script defer src="/bundle.js"></script>
 </head>
 <body>
@@ -20,6 +22,7 @@
     <button id="submit"><i data-i="CloudUpload"></i>Submit</button>
   </div>
   <div class="tools">
+    <button id="mock">Mock exam</button>
     <button id="openImport"><i data-i="Plus"></i>Import</button>
     <button id="progress"><span id="ring"></span><span id="count"></span></button>
     <button id="keys" aria-label="Keyboard shortcuts"><i data-i="Keyboard"></i></button>
@@ -53,11 +56,14 @@
     <section id="code" aria-label="Code">
       <div class="bar">
         <strong><i data-i="CodeXml"></i>Code</strong>
-        <button id="expand" class="end" aria-label="Expand editor"><i data-i="Maximize"></i></button>
+        <button id="cheat" class="end" title="Quick reference (Alt + R)"><i data-i="BookOpen"></i>Cheat sheet</button>
+        <button id="expand" aria-label="Expand editor"><i data-i="Maximize"></i></button>
       </div>
       <div class="toolbar">
         <label><select id="lang" aria-label="Programming language"><option value="c">C</option><option value="mips">MIPS</option></select><i data-i="ChevronDown"></i></label>
         <small id="compiler"></small>
+        <label class="row" id="memoryCheck" title="Run with address, leak and undefined behavior checks"><input type="checkbox" id="checkC">Memory checks</label>
+        <button id="debug" hidden>Debug</button>
         <button class="end" id="copy" aria-label="Copy code"><i data-i="Copy"></i></button>
         <button id="reset" aria-label="Reset to starter code"><i data-i="RotateCcw"></i></button>
       </div>
@@ -76,12 +82,14 @@
 </main>
 <dialog id="drawer" aria-label="Problem List">
   <div class="row"><h2>Problem List</h2><button class="end close" aria-label="Close problem list"><i data-i="X"></i></button></div>
+  <div class="row" id="tracks"><button data-track="c">C</button><button data-track="mips">MIPS</button><button data-track="">All</button></div>
   <label class="search"><i data-i="Search"></i><input id="query" type="search" placeholder="Search problems" aria-label="Search problems" autofocus></label>
   <div class="row filters">
     <select aria-label="Difficulty" id="difficulty"><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
     <select aria-label="Topic" id="topic"><option value="">Topic</option></select>
     <select aria-label="Status" id="status"><option value="">Status</option><option>Solved</option><option>Unsolved</option></select>
   </div>
+  <div class="row"><button id="clearFilters">Clear filters</button><button id="drawerExam" class="end">Mock exam</button></div>
   <div id="items"></div>
   <div class="row library">
     <button id="addProblems"><i data-i="Plus"></i>Import problems</button>
@@ -134,8 +142,15 @@
   <p id="warning"></p>
   <div class="row"><button class="end close" autofocus>Cancel</button><button id="discard">Reset</button></div>
 </dialog>
+<dialog id="sheet" aria-label="Cheat sheet">
+  <div class="row"><h2>Cheat sheet</h2><button class="end close" aria-label="Close cheat sheet"><i data-i="X"></i></button></div>
+  <div class="row"><button data-reference="c">C</button><button data-reference="mips">MIPS</button>
+    <label class="search"><i data-i="Search"></i><input type="search" placeholder="Search the sheet" aria-label="Search the sheet"></label></div>
+  <div id="references"></div>
+</dialog>
 <dialog id="shortcuts" aria-label="Keyboard shortcuts">
   <div class="row"><h2>Keyboard shortcuts</h2><button class="end close" aria-label="Close shortcuts"><i data-i="X"></i></button></div>
+  <p>Cheat sheet <kbd>Alt + R</kbd></p>
   <p>Run <kbd>Ctrl / ⌘ + Enter</kbd></p>
   <p>Submit <kbd>Ctrl / ⌘ + Shift + Enter</kbd></p>
 </dialog>

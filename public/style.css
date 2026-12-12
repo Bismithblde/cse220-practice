@@ -227,3 +227,42 @@ article button[aria-pressed=true] { color:var(--green); background:#254336 }
   #setup svg { display:none }
   #startSetup { padding:5px 10px }
 }
+
+#tracks button,#sheet [data-reference] {flex:1;min-width:62px}
+#tracks button[aria-pressed=true],#sheet button[aria-pressed=true],#debug {background:#203d32;color:var(--green)}
+#items {flex:1}
+.supported {white-space:nowrap;color:#adbad0}
+#sheet {width:min(700px,96vw);height:min(740px,92dvh)}
+#sheet[open] {display:flex;flex-direction:column;gap:14px}
+#sheet .search {flex:5;min-width:0}
+#references {overflow:auto;min-height:0}
+#references h3 {color:#a6cafd;margin:18px 0 6px}
+#references h3:first-child {margin-top:0}
+#references pre {line-height:1.65}
+#memoryCheck {cursor:pointer;font-size:12px;color:#ccc;gap:4px;white-space:nowrap}
+#memoryCheck input,.fixtures input[type=checkbox] {accent-color:var(--green);margin:0}
+#debug {min-height:25px;font-size:13px}
+.warnings {color:var(--amber)}
+.diagnostic,.fixtures .row {flex-wrap:wrap;margin:9px 0}
+.fixture,.fixtures {margin-top:10px}
+.fixtures input:not([type=checkbox]),.fixtures select {background:#303030;padding:6px 8px;min-width:88px;border:1px solid #424242;border-radius:6px;flex:1}
+.fixtures select {max-width:100%}
+.fixtures label {margin:0!important}
+.fixtures textarea {width:100%;resize:vertical}
+.mismatch mark {background:#70353b;color:#fff2ef;padding:0 2px}
+#console .mismatch + .mismatch mark {background:#215c3d}
+#drawerExam {display:none}
+@media (max-width:1050px) {
+  #keys,#openImport {display:none}
+}
+@media (max-width:830px) {
+  #drawerExam {display:flex}
+  #compiler {display:none}
+}
+@media (max-width:450px) {
+  #drawer {padding:12px}
+  .toolbar {gap:1px}
+  #memoryCheck {font-size:11px}
+  #items button {font-size:13px}
+  .supported {white-space:normal}
+}

@@ -75,6 +75,10 @@ test('runs edited C, submits C and MIPS, and preserves a draft across navigation
     });
     assert.ok(result.total > 0, `${lang} submit judged cases`);
     assert.equal(result.passed, result.total, `${lang} submit passed every case`);
+    if (lang === 'c') {
+      await language.selectOption('mips');
+      assert.match(await page.locator('#count').innerText(), /^MIPS · 0 /);
+    }
   }
 
   await language.selectOption('c');
@@ -98,7 +102,13 @@ test('runs edited C, submits C and MIPS, and preserves a draft across navigation
   await page.reload();
   await descriptionHeading(page, problem).waitFor();
   assert.match(await editor.innerText(), /fgets\(line,/, 'reloading restores the C draft');
-  await page.getByRole('button', { name: /^1 \/ \d+ Solved$/ }).waitFor();
+  await page.getByRole('button', { name: /^C · 1 \/ \d+ Solved$/ }).waitFor();
+  await page.click('[data-section=history]');
+  await page.locator('#content summary').first().click();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Restore',exact:true}).click();
+  assert.equal(await language.inputValue(),'mips');
+  assert.match(await editor.innerText(),/jal solve/);
 });
 
 test('reveals each hint for every problem in the catalog', { timeout: 90_000 }, async t => {
@@ -135,15 +145,54 @@ test('runs the final C project stage with argv, an input file and a graded repor
   assert.equal(await language.inputValue(), 'c');
   const tests = page.getByRole('region', { name: 'Tests' });
   await tests.getByText(/input\.txt/).first().waitFor();
-  assert.equal(await tests.getByRole('button', { name: 'Custom', exact: true }).count(), 0);
+  await tests.getByRole('button', { name: 'Custom', exact: true }).waitFor();
 
   const code = problem.solution.c;
   await page.locator('#editor .cm-content').fill(code);
   const result = await checkExecution(page, problem, { action: 'Run', lang: 'c', mode: 'run', code, status: 'Accepted' });
   assert.deepEqual(result.cases[0].args, problem.examples[0].args);
   assert.equal(result.cases[0].actual, problem.examples[0].output.trimEnd());
+  await page.click('#testcase');
+  await tests.getByRole('button',{name:'Custom'}).click();
+  await page.getByLabel('input.txt contents').fill('Moon Room|Pixel Fox|100');
+  await page.getByLabel('Case name').fill('Unterminated');
+  await tests.getByRole('button',{name:'Save',exact:true}).click();
+  const custom = await checkExecution(page,problem,{ action:'Run',lang:'c',mode:'custom',code,status:'Finished' });
+  assert.equal(custom.cases[0].actual,'Pixel Fox|100\nMatches: 1\nTotal tickets: 100');
+  await page.click('#testcase');
+  await page.getByLabel('input.txt',{exact:true}).uncheck();
+  const missing = await checkExecution(page,problem,{action:'Run',lang:'c',mode:'custom',code,status:'Finished'});
+  assert.equal(missing.cases[0].actual,'INPUT UNAVAILABLE');
 
   await page.getByRole('button', { name: 'Problem List', exact: true }).click();
   await page.getByRole('button', { name: `${problems[0].id}. ${problems[0].title}, Unsolved`, exact: true }).click();
   assert.equal(await language.inputValue(), 'mips');
 });
+
+test('reference search, plain editor, filtered navigation and real MIPS stepping', {timeout:45000}, async t=>{
+  const {page}=await openPractice(t)
+  await page.click('#cheat')
+  await page.fill('#sheet input','malloc')
+  await page.locator('#references h3').first().waitFor()
+  assert.match(await page.locator('#references').innerText(),/malloc/)
+  await page.click('[data-reference=mips]')
+  await page.fill('#sheet input','jal')
+  assert.match(await page.locator('#references').innerText(),/jal/)
+  await page.click('#sheet .close')
+  await page.click('#list')
+  await page.click('[data-track=mips]')
+  await page.fill('#query','byte')
+  await page.locator('#items button').first().click()
+  await page.click('#next')
+  assert.match(await page.locator('h1').innerText(),/Sensor Byte/)
+  assert.equal(await page.locator('#lang').inputValue(),'mips')
+  const editor=page.locator('#editor .cm-content')
+  await editor.fill('.text\nmain: li $t0, 42\nsw $t0, 0($sp)\nli $v0, 10\nsyscall')
+  assert.equal(await editor.locator('.cm-line span').count(),0)
+  await page.click('#debug')
+  await page.waitForSelector('.db-lines [aria-current=step]',{timeout:20000})
+  await page.click('.db-step')
+  assert.equal(await page.locator('.db-source strong').textContent(),'After line 3')
+  await page.click('.db-back')
+  assert.equal(await page.locator('.db-source strong').textContent(),'After line 2')
+})

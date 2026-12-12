@@ -109,7 +109,7 @@ test('previews and confirms a two-problem import, then practices from the saved 
 
   await page.reload();
   await page.getByRole('heading', { name: `${added[1].id}. ${added[1].title}`, exact: true }).waitFor();
-  await page.getByRole('button', { name: `1 / ${initial.length + 2} Solved`, exact: true }).waitFor();
+  await page.getByRole('button', { name: `C · 1 / ${initial.filter(p=>p.starter.c).length + 2} Solved`, exact: true }).waitFor();
   await selectProblem(page, added[0]);
   await page.getByRole('button', { name: 'Hints', exact: true }).click();
   await page.getByRole('button', { name: /^Reveal hint 1 / }).click();
