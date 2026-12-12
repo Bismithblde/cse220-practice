@@ -1,6 +1,6 @@
 # CSE 220 Practice
 
-A single-user coding workspace for C17 and MIPS32. Each problem includes a starter program, examples, progressive hints, and separate reference solutions in both languages.
+A single-user coding workspace for C17 and MIPS32. The C and MIPS lists share ten exercises. Each problem includes examples, progressive hints and a reference solution for each supported language.
 
 ## Desktop downloads
 
@@ -28,9 +28,17 @@ Open [the workspace](http://127.0.0.1:4220). Setup downloads the [MARS 4.5 relea
 - Enter each integer on a separate line. MARS runs without delayed branching. Output comparisons ignore trailing whitespace at the end of the program output. Passing tests checks output only. Check any algorithm, register or recursion requirements yourself.
 - Drafts, progress and recent submissions live in this browser's local storage. Use the same browser and address each time. Clearing site data removes them.
 
+## Exam practice
+
+- The editor uses plain text. Open **Cheat sheet** or press Alt+R to search C and MIPS references.
+- **Mock exam** starts with two C programs and one MIPS program. Change the questions or timer before starting. The default is 90 minutes. Answers autosave separately from practice drafts, and closing the dialog keeps the clock running. Review the first failing case for each question and retry the ones you missed.
+- Open **Problem List** and choose C or MIPS to see separate progress. **Submissions** can restore an earlier attempt.
+- Turn on **Memory checks** for C runs to use GCC address and undefined behavior sanitizers. Check compiler warnings and click a line number to jump to the source. Submit grades ordinary builds.
+- For MIPS, **Debug** records up to 512 instructions with MARS. Step through the recorded states or click a line number to set a breakpoint. Each frame shows the state after that instruction. The memory views track up to 64 words each for the stack and data. The output pane shows the output of the recorded run.
+
 ## Practical C project
 
-The three project stages use real command-line arguments and may provide an exact `input.txt` fixture. The case panel shows the command and file contents. Where a stage asks for `report.txt`, the judge checks that file after the program exits. Run `npm run setup` after updating an older checkout to rebuild the runner with file support.
+Use **Custom** to save named inputs, change individual arguments and try a missing file, an empty file or a final line without a newline. The three project stages use real command-line arguments and may provide an exact `input.txt` fixture. The case panel shows the command and file contents. Where a stage asks for `report.txt`, the judge checks that file after the program exits. After updating from 1.0, click **Start setup** to build the new runner image. For a source checkout run `npm run setup`.
 
 ## Add your own problems
 

@@ -4,7 +4,7 @@ on:
     inputs:
       tag:
         required: true
-        default: v1.0.0
+        default: v1.1.0
         description: Release tag
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
                       raise RuntimeError('Launcher exited early')
                   try:
                       with urllib.request.urlopen('http://127.0.0.1:4224/api/problems',timeout=2) as res:
-                          assert len(json.load(res)) >= 13
+                          assert len(json.load(res)) >= 30
                       break
                   except OSError:
                       time.sleep(1)

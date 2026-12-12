@@ -1,4 +1,4 @@
-"""Build v1.0.0 from local esbuild and the four precompiled Go launchers."""
+"""Build release archives from local esbuild and the four precompiled Go launchers."""
 
 import hashlib
 import plistlib
@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
 NAME = "CSE 220 Practice"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 NODE = "v24.24.0"
 CACHE = ROOT / ".cache" / f"node-{NODE}"
 DIST = ROOT / "dist"
@@ -20,6 +20,8 @@ TARGETS = ("linux-x64", "win-x64", "darwin-x64", "darwin-arm64")
 MANIFEST_SHA256 = "b32739fdcdf461db1b6a446350f9fbc8fe147e65bc38976015c6553181de21cb"
 # Only ship application files. Never copy local catalogs, runtimes or caches.
 FILES = (
+    "exam.css", "debugger.css", "exam.js", "debugger.js", "study.js", "cheat-data.js",
+    "c-track.js", "mips-track.js", "Trace.java", "trace.js",
     "launcher.js", "setup-runner.js", "server.js", "runner.js", "catalog.js",
     "imports.js", "problems.js", "practical.js", "app.js", "editor.js",
     "import-ui.js", "package.json", "prompt.txt", "Containerfile", "run.sh",
