@@ -2,10 +2,11 @@ import {mkdir, readFile, rename, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {judge} from './runner.js'
 import problems from './problems.js'
+import practical from './practical.js'
 
 const folder = process.env.PRACTICE_DATA || '.practice'
 const file = join(folder, 'questions.json')
-export const catalog = [...problems]
+export const catalog = [...problems, ...practical]
 try {
   catalog.push(...JSON.parse(await readFile(file, 'utf8')))
 } catch (error) {

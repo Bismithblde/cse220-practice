@@ -63,7 +63,8 @@ createServer(async(req,res)=>{
     }
     const {id,lang,code,mode,input=''}=data??{}
     const p=catalog.find(p=>p.id===id)
-    if(!p||!['c','mips'].includes(lang)||!['custom','run','submit'].includes(mode))return fail('Invalid problem, language or mode')
+    if(!p||!['c','mips'].includes(lang)||!Object.hasOwn(p.starter,lang)||!['custom','run','submit'].includes(mode))return fail('Invalid problem, language or mode')
+    if(mode==='custom'&&p.examples[0].args)return fail('Use a provided project case for arguments and files')
     if(typeof code!=='string'||code.includes('\0')||Buffer.byteLength(code)>49152||typeof input!=='string'||Buffer.byteLength(input)>16384)return fail('Use up to 48 KiB of code and 16 KiB of input')
     if(busy)return fail('Runner busy. Try again shortly.',429)
     busy=true

@@ -22,6 +22,10 @@ Open [the workspace](http://127.0.0.1:4220). Setup downloads the [MARS 4.5 relea
 - Enter each integer on a separate line. MARS runs without delayed branching. Output comparisons ignore trailing whitespace at the end of the program output. Passing tests checks output only. Check any algorithm, register or recursion requirements yourself.
 - Drafts, progress and recent submissions live in this browser's local storage. Use the same browser and address each time. Clearing site data removes them.
 
+## Practical C project
+
+The three project stages use real command-line arguments and may provide an exact `input.txt` fixture. The case panel shows the command and file contents. Where a stage asks for `report.txt`, the judge checks that file after the program exits. Run `npm run setup` after updating an older checkout to rebuild the runner with file support.
+
 ## Add your own problems
 
 1. Open **Import** and choose **Copy prompt**. Paste it into your preferred AI chat and add your request. For example, “Give me three medium problems on byte offsets, signed loads and stack frames. Ask about my weak spots first.”

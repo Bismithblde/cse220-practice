@@ -121,3 +121,29 @@ test('reveals each hint for every problem in the catalog', { timeout: 90_000 }, 
     if (index < problems.length - 1) await page.getByRole('button', { name: 'Next problem' }).click();
   }
 });
+
+test('runs the final C project stage with argv, an input file and a graded report', { timeout: 60_000 }, async t => {
+  const { page, problems } = await openPractice(t);
+  const problem = problems.find(p => p.outputFile);
+  assert.ok(problem, 'catalog includes a report-writing project stage');
+  const language = page.getByRole('combobox', { name: 'Programming language' });
+  await language.selectOption('mips');
+
+  await page.getByRole('button', { name: 'Problem List', exact: true }).click();
+  await page.getByRole('button', { name: `${problem.id}. ${problem.title}, Unsolved`, exact: true }).click();
+  await descriptionHeading(page, problem).waitFor();
+  assert.equal(await language.inputValue(), 'c');
+  const tests = page.getByRole('region', { name: 'Tests' });
+  await tests.getByText(/input\.txt/).first().waitFor();
+  assert.equal(await tests.getByRole('button', { name: 'Custom', exact: true }).count(), 0);
+
+  const code = problem.solution.c;
+  await page.locator('#editor .cm-content').fill(code);
+  const result = await checkExecution(page, problem, { action: 'Run', lang: 'c', mode: 'run', code, status: 'Accepted' });
+  assert.deepEqual(result.cases[0].args, problem.examples[0].args);
+  assert.equal(result.cases[0].actual, problem.examples[0].output.trimEnd());
+
+  await page.getByRole('button', { name: 'Problem List', exact: true }).click();
+  await page.getByRole('button', { name: `${problems[0].id}. ${problems[0].title}, Unsolved`, exact: true }).click();
+  assert.equal(await language.inputValue(), 'mips');
+});

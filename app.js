@@ -63,7 +63,7 @@ function save(key, value) {
   catch { notify('Storage full or unavailable. Changes saved in this tab only.'); }
 }
 let problems = [], current, editor, section, testView, busy = false;
-let lang = read('lang', 'c');
+let lang;
 const revealed = new Map();
 const results = new Map();
 const language = {c:'C', mips:'MIPS'};
@@ -130,6 +130,11 @@ function loadEditor() {
 function choose(p) {
   if (!p) return;
   current = p;
+  for (const option of $('lang').options) {
+    option.disabled = !Object.hasOwn(p.starter, option.value);
+  }
+  const preferred = read('lang', 'c');
+  lang = Object.hasOwn(p.starter, preferred) ? preferred : 'c';
   save('current', p.id);
   document.title = p.title + ' · CSE 220';
   $('prev').disabled = problems[0] === p;
@@ -159,22 +164,60 @@ $('discard').onclick = () => {
   editor.focus();
 };
 
+const isProject = problem => Array.isArray(problem.examples[0]?.args);
+
+function stages() {
+  const group = problems.filter(p => isProject(p) && p.topic === current.topic);
+  if (group.length < 2) return;
+  const row = add(content, 'nav', null, 'row');
+  row.ariaLabel = 'Project stages';
+  group.forEach((p, i) => {
+    const button = action(row, 'Stage ' + (i+1), () => choose(p));
+    button.title = p.title;
+    button.ariaPressed = String(p === current);
+  });
+}
+
+function quoteArg(arg) {
+  return /^[a-zA-Z0-9_./:+-]+$/.test(arg) ? arg : "'" + arg.replaceAll("'", "'\\''") + "'";
+}
+
+function inputs({input,args,fixture}, render) {
+  if (!Array.isArray(args)) return render('Input', input);
+  render('Command', ['./main', ...args.map(quoteArg)].join(' '));
+  if (!current.examples.some(example => Object.hasOwn(example, 'fixture'))) return;
+  if (fixture == null) return render('input.txt', '(missing)');
+  if (!fixture.length) return render('input.txt', '(empty)');
+  const bytes = new TextEncoder().encode(fixture).length;
+  const ending = fixture.endsWith('\n') ? 'final newline' : 'no final newline';
+  render(`input.txt (${bytes} ${bytes === 1 ? 'byte' : 'bytes'}, ${ending})`, fixture, true);
+}
+
+function outputLabel(expected = false) {
+  if (current.outputFile) return expected ? 'Expected report.txt' : 'report.txt';
+  return expected ? 'Expected output' : 'Output';
+}
+
 function description() {
   const metadata = add(content, 'div', null, 'row metadata');
   add(metadata, 'span', current.difficulty, 'badge ' + current.difficulty);
   add(metadata, 'span', current.topic, 'badge').prepend(icon('Tag'));
   if (current.custom) add(metadata, 'span', 'Imported', 'badge');
   if (solved(current.id)) add(metadata, 'span', 'Solved', 'row end success').prepend(icon('CircleCheck'));
+  if (isProject(current)) stages();
   for (const paragraph of current.description.split(/\n\n+/)) add(content, 'p', paragraph);
-  current.examples.forEach(({input,output,explanation}, i) => {
+  current.examples.forEach((example, i) => {
+    const {output,explanation} = example;
     add(content, 'h3', 'Example ' + (i+1) + ':');
     const block = add(content, 'div', null, 'example');
-    for (const [label,text] of [['Input',input],['Output',output]]) {
+    function line(label, text, raw) {
       const pre = add(block, 'pre');
       add(pre, 'b', label + ':');
-      const value = text.replace(/\n$/, '');
+      const value = raw ? text : text.replace(/\n$/, '');
       pre.append(value.includes('\n') ? '\n' : ' ', value);
     }
+    inputs(example, line);
+    line(outputLabel(), output);
     if (explanation) {
       const note = add(block, 'p');
       add(note, 'strong', 'Explanation: ');
@@ -205,6 +248,7 @@ function hints() {
 function solution(selected = lang) {
   const row = add(content, 'div', null, 'row');
   for (const [value,name] of Object.entries(language)) {
+    if (!Object.hasOwn(current.solution, value)) continue;
     action(row, name, () => showSection('solution', value)).ariaPressed = String(value === selected);
   }
   action(row, 'Copy', () => copy(current.solution[selected]), 'end').prepend(icon('Copy'));
@@ -234,9 +278,9 @@ function showSection(name, selected) {
 for (const b of $('sections').children) b.onclick = () => showSection(b.dataset.section);
 
 const selectedCase = new Map();
-function field(label, value) {
+function field(label, value, raw) {
   add(panel,'div',label,'field-label');
-  add(panel,'pre',value.replace(/\n$/, '') || '(empty)');
+  add(panel,'pre',raw ? value : value.replace(/\n$/, '') || '(empty)');
 }
 function testcases() {
   const row = add(panel,'div',null,'row');
@@ -251,7 +295,7 @@ function testcases() {
     return button;
   }
   current.examples.forEach((_,i) => tab('Case ' + (i+1),i));
-  tab('Custom',-1).prepend(icon('Plus'));
+  if (!isProject(current)) tab('Custom',-1).prepend(icon('Plus'));
   if (selected === -1) {
     const storageKey = 'input:' + current.id;
     add(panel,'label','Input').htmlFor = 'stdin';
@@ -263,8 +307,8 @@ function testcases() {
     input.oninput = () => save(storageKey,input.value);
   } else {
     const example = current.examples[selected];
-    field('Input',example.input);
-    field('Expected output',example.output);
+    inputs(example, field);
+    field(outputLabel(true),example.output);
   }
 }
 function verdict(index) {
@@ -291,9 +335,9 @@ function verdict(index) {
   }
   const c = cases[index];
   if (c.error && c.error !== error) add(panel,'pre',c.error,'failure');
-  if (!custom) field('Input',c.input);
-  field('Output',c.actual);
-  if (c.expected != null) field('Expected output',c.expected);
+  if (!custom) inputs(c, field);
+  field(outputLabel(),c.actual);
+  if (c.expected != null) field(outputLabel(true),c.expected);
 }
 function showTests(view,index) {
   for (const name of ['testcase','result']) $(name).ariaPressed = String(name === view);
