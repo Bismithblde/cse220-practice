@@ -25,6 +25,14 @@
     <button id="keys" aria-label="Keyboard shortcuts"><i data-i="Keyboard"></i></button>
   </div>
 </header>
+<aside id="setup" aria-label="Code runner setup" hidden>
+  <i data-i="Terminal"></i>
+  <div role="status" aria-atomic="true">
+    <strong id="setupTitle"></strong>
+    <div id="setupMessage"></div>
+  </div>
+  <button id="startSetup" class="end"></button>
+</aside>
 <nav id="mobile" aria-label="Workspace">
   <button data-page="problem">Problem</button>
   <button data-page="code">Code</button>
@@ -110,6 +118,7 @@
     <h3 id="batchTitle"></h3>
     <small>Open each problem to inspect its C and MIPS code before running it.</small>
     <div id="batch"></div>
+    <p id="setupRequired">Finish code runner setup in the workspace to verify and import.</p>
     <p class="trust"><strong>Only import code you trust.</strong> Verification runs both C and MIPS solutions against every case. The batch is saved only if all tests pass.</p>
   </div>
   <div role="alert"><div id="importError" class="failure"></div></div>

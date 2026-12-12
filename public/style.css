@@ -201,3 +201,29 @@ article button[aria-pressed=true] { color:var(--green); background:#254336 }
   #importer .promptBox { padding:10px }
   #importer .importActions button { padding:7px 10px }
 }
+
+#setup {
+  display:flex; align-items:center; gap:12px; margin-bottom:10px; padding:10px 14px;
+  background:#26231e; border:1px solid #514331; border-radius:10px;
+  font-size:13px; overflow-wrap:anywhere; flex:none
+}
+#setup svg,#importer #setupRequired { color:var(--amber) }
+#setupMessage { color:#d1cbc1; white-space:pre-wrap; max-height:16dvh; overflow:auto }
+#startSetup { background:var(--amber); color:#251905; padding:5px 14px; font-weight:600 }
+#startSetup:hover { background:#ffca75 }
+#setup:is([data-state=error],[data-state=disconnected]) { background:#2c2020; border-color:#603636 }
+#setup:is([data-state=error],[data-state=disconnected]) :is(svg,strong) { color:var(--red) }
+#setup.pending { background:#1e2623; border-color:#304c40 }
+#setup.pending svg { display:none }
+#setup.pending::before {
+  content:""; flex:none; width:14px; height:14px; border-radius:50%;
+  border:2px solid #385a49; border-top-color:var(--green); animation:spin 1s linear infinite
+}
+@keyframes spin { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion:reduce) { #setup.pending::before { animation:none } }
+#setup[hidden] ~ #importer #setupRequired,#setup:not([hidden]) ~ #importer #verify { display:none }
+@media (max-width:570px) {
+  #setup { padding:8px 10px; gap:8px; margin-bottom:6px; font-size:12px }
+  #setup svg { display:none }
+  #startSetup { padding:5px 10px }
+}

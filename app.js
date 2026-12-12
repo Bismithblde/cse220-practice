@@ -357,14 +357,84 @@ for (const name of ['testcase','result']) $(name).onclick = () => {
   showTests(name);
 };
 
+const setup = $('setup');
+const startSetup = $('startSetup');
+const setupTitles = {
+  ready:'',
+  disconnected:'Launcher disconnected',
+  checking:'Checking the code runner…',
+  missing:'One-time setup',
+  installing:'Setting up the code runner…',
+  error:'Code runner setup failed',
+};
+let launcherDetected = false, launcherTimer, launcherRequest;
+function updateActions() {
+  $('run').disabled = $('submit').disabled = busy || !setup.hidden;
+}
+function showSetup(state, message) {
+  const pending = state === 'checking' || state === 'installing';
+  if (state === 'ready') {
+    if (!setup.hidden) notify(message || 'Code runner ready');
+    setup.hidden = true;
+  } else {
+    setup.dataset.state = state;
+    setup.classList.toggle('pending', pending);
+    const title = state === 'checking' && message ? message : setupTitles[state];
+    if (state === 'checking') message = '';
+    if ($('setupTitle').textContent !== title) $('setupTitle').textContent = title;
+    if ($('setupMessage').textContent !== message) $('setupMessage').textContent = message;
+    startSetup.hidden = pending;
+    startSetup.textContent = state === 'missing' ? 'Start setup' : 'Retry';
+    setup.hidden = false;
+  }
+  updateActions();
+  if (state !== 'error') launcherTimer = setTimeout(updateLauncher, pending ? 1500 : 60000);
+}
+
+async function updateLauncher(install = false) {
+  if (launcherRequest) return;
+  clearTimeout(launcherTimer);
+  launcherRequest = true;
+  startSetup.disabled = true;
+  if (install) $('setupMessage').textContent = 'Starting setup…';
+  try {
+    const options = {cache:'no-store', signal:AbortSignal.timeout(15000)};
+    if (install) Object.assign(options, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    const response = await fetch('/api/launcher', options);
+    if (!launcherDetected && response.status === 404) {
+      window.removeEventListener('focus', checkLauncher);
+      updateActions();
+      return;
+    }
+    const {state, message} = await response.json();
+    if ((!response.ok && state !== 'error') || !Object.hasOwn(setupTitles, state)
+      || typeof message !== 'string') throw new Error();
+    launcherDetected = true;
+    showSetup(state, message);
+  } catch {
+    if (launcherDetected) showSetup('disconnected', 'Reopen the launcher, then retry. You can keep editing here.');
+    else {
+      updateActions();
+      launcherTimer = setTimeout(updateLauncher, 60000);
+    }
+  } finally {
+    launcherRequest = false;
+    startSetup.disabled = false;
+  }
+}
+function checkLauncher() { updateLauncher(); }
+window.addEventListener('focus', checkLauncher);
+startSetup.onclick = () => updateLauncher(setup.dataset.state !== 'disconnected');
+
 async function execute(submit) {
-  if (busy || !editor) return;
+  if ($('run').disabled || !editor) return;
   const id = current.id;
   const target = key();
   const mode = submit ? 'submit' : selectedCase.get(id) === -1 ? 'custom' : 'run';
   const body = {id,lang,code:editor.getCode(),mode};
   if (mode === 'custom') body.input = read('input:' + id,'');
-  busy = $('run').disabled = $('submit').disabled = true;
+  busy = true;
+  updateActions();
   results.set(target,{pending:submit ? 'Submitting…' : 'Running…'});
   page('tests');
   collapse(false);
@@ -392,7 +462,8 @@ async function execute(submit) {
   } catch (err) {
     results.set(target,{status:'Request failed',error:err.message});
   } finally {
-    busy = $('run').disabled = $('submit').disabled = false;
+    busy = false;
+    updateActions();
     if (key() === target && testView === 'result') showTests('result');
   }
 }
@@ -456,4 +527,6 @@ setupImport({add, onImported(id) {
   save('current', id);
   location.reload();
 }});
+$('run').disabled = $('submit').disabled = true;
+updateLauncher();
 init();
