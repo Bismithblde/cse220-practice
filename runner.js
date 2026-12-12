@@ -1,0 +1,52 @@
+import {spawn} from 'node:child_process'
+
+export function execute(lang,code,input) {
+  return new Promise((resolve,reject)=>{
+    const proc=spawn('podman',['run','--rm','--pull=never','--network=none','--read-only',
+      '--read-only-tmpfs=false','--tmpfs=/tmp:rw,exec,nosuid,nodev,size=32m,mode=1777',
+      '--cap-drop=all','--security-opt=no-new-privileges','--memory=256m','--memory-swap=256m',
+      '--pids-limit=64','--cpus=1','--timeout=8','--ulimit=nofile=128:128','-i','--env','SOURCE',
+      'localhost/practice220:1',lang==='c'?'c':'asm'],{env:{...process.env,SOURCE:code},timeout:15000})
+    let size=0,out='',err=''
+    for(const stream of [proc.stdout,proc.stderr]) stream.setEncoding('utf8').on('data',data=>{
+      size+=Buffer.byteLength(data)
+      if(size<=32768) {
+        if(stream===proc.stdout) out+=data
+        else err+=data
+      }
+    })
+    proc.on('error',reject)
+    proc.stdin.on('error',()=>{})
+    proc.stdin.end(input && !input.endsWith('\n')?input+'\n':input)
+    proc.on('close',exit=>{
+      err=err.replace(/^.*java.util.prefs.FileSystemPreferences.*\nINFO: Created user preferences directory\.\n/,"")
+      const actual=out.replaceAll('\r\n','\n').trimEnd()
+      if(exit===125) return reject(new Error(err))
+      let status
+      if(size>32768) status='Output Limit Exceeded'
+      else if(exit===124||exit===137||exit===null||lang==='mips'&&/maximum step/i.test(err)) status='Time Limit Exceeded'
+      else if(exit===100) status='Compile Error'
+      else if(exit!==0) status='Runtime Error'
+      resolve({actual,status,error:status && (err.trim()||status+' (exit '+exit+')')})
+    })
+  })
+}
+
+export async function judge(problem,{mode,lang,code,input}){
+  const start=Date.now()
+  const tests=mode==='custom'?[{input}]:mode==='run'?problem.examples:[...problem.examples,...problem.tests]
+  const cases=[]
+  let status
+  for(let i=0;i<tests.length&&!status;i+=3){
+    const results=await Promise.all(tests.slice(i,i+3).map(t=>execute(lang,code,t.input)))
+    results.forEach((r,j)=>{
+      const {input,output:expected}=tests[i+j]
+      const ok=!r.status&&(expected===undefined||r.actual===expected.trimEnd())
+      cases.push({input,expected,actual:r.actual,error:r.error,ok})
+      status ||= r.status
+    })
+  }
+  const passed=cases.filter(c=>c.ok).length
+  status ||= mode==='custom'?'Finished':passed===tests.length?'Accepted':'Wrong Answer'
+  return {status,passed,total:tests.length,ms:Date.now()-start,cases,error:cases.find(c=>c.error)?.error}
+}

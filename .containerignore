@@ -1,0 +1,4 @@
+*
+!.runtime
+!.runtime/Mars.jar
+!run.sh
