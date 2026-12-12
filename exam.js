@@ -187,6 +187,7 @@ export function openExam(problems) {
     for (const constraint of p.constraints ?? []) add(list,'li',constraint);
     for (const example of p.examples ?? []) {
       add(prompt,'pre',inputText(example)+'\n'+(p.outputFile?'report.txt':'Output')+'\n'+example.output);
+      if(example.explanation)add(prompt,'p',example.explanation);
     }
     fold(prompt,'Starter code',p.starter[q.lang]);
     const field = add(split,'label',languages[q.lang]+' answer');

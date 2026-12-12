@@ -30,7 +30,7 @@ Open [the workspace](http://127.0.0.1:4220). Setup downloads the [MARS 4.5 relea
 
 ## Exam practice
 
-- The editor uses plain text. Open **Cheat sheet** or press Alt+R to search C and MIPS references.
+- The editor uses plain text. Open **Cheat sheet** or press Alt+R to search the printable ASCII table, MIPS instructions, system calls, register numbers and instruction formats from the professor’s December 2025 Midterm 3 sheet.
 - **Mock exam** starts with two C programs and one MIPS program. Change the questions or timer before starting. The default is 90 minutes. Answers autosave separately from practice drafts, and closing the dialog keeps the clock running. Review the first failing case for each question and retry the ones you missed.
 - Open **Problem List** and choose C or MIPS to see separate progress. **Submissions** can restore an earlier attempt.
 - Turn on **Memory checks** for C runs to use GCC address and undefined behavior sanitizers. Check compiler warnings and click a line number to jump to the source. Submit grades ordinary builds.

@@ -1,27 +1,94 @@
-import entries from './cheat-data.js'
+import {ascii,instructions,calls,registers,formats} from './cheat-data.js'
+
+function element(parent,tag,text,cls){
+  const node=document.createElement(tag)
+  if(text!=null)node.textContent=text
+  if(cls)node.className=cls
+  parent.append(node)
+  return node
+}
+
+function table(parent,headers,rows){
+  const grid=element(parent,'table')
+  const header=grid.createTHead().insertRow()
+  for(const label of headers)element(header,'th',label).scope='col'
+  const body=grid.createTBody()
+  for(const cells of rows){
+    const row=body.insertRow()
+    for(const text of cells)row.insertCell().textContent=text
+  }
+}
+
+const sections=[
+  ['ASCII','Printable ASCII characters',ascii],
+  ['Instructions','MIPS instruction set and selected pseudoinstructions',instructions],
+  ['System calls','MIPS system calls',calls],
+  ['Registers','Register numbers',registers],
+  ['Formats','MIPS instruction formats',formats]
+]
+
+function renderSection(parent,index,rows){
+  const section=element(parent,'section',null,'ref-section')
+  element(section,'h3',sections[index][1])
+  if(index===0 || index===1){
+    const columns=element(section,'div',null,index===0?'ascii-columns':'instruction-columns')
+    const size=index===0?24:15
+    for(let start=0;start<rows.length;start+=size){
+      const group=rows.slice(start,start+size)
+      if(index===0)table(columns,['Dec','Hex','Char'],group)
+      else {
+        const list=element(columns,'div')
+        for(const entry of group){
+          const line=element(list,'div')
+          const [mnemonic,...args]=entry.split(' ')
+          element(line,'b',mnemonic)
+          line.append(args.join(' '))
+        }
+      }
+    }
+  }else if(index===2)table(section,['Service','Code in $v0','Arguments'],rows)
+  else if(index===3)table(section,['Name','Number'],rows)
+  else for(const [name,fields,note] of rows){
+    const title=element(section,'div',name,'format-title')
+    if(note)element(title,'small',note)
+    const row=element(section,'div',null,'format-bits')
+    for(const [field,width] of fields){
+      const cell=element(row,'div',field)
+      cell.style.flexGrow=width
+      element(cell,'small',width+' bits')
+    }
+  }
+}
 
 export function openSheet(lang){
   const dialog=document.getElementById('sheet')
   const search=dialog.querySelector('input')
   const results=dialog.querySelector('#references')
-  const tabs=dialog.querySelectorAll('[data-reference]')
+  const tabs=dialog.querySelector('nav')
+  tabs.replaceChildren()
+  let selected=lang==='mips'?1:0
   function render(){
-    for(const tab of tabs) tab.ariaPressed=String(tab.dataset.reference===lang)
-    const words=search.value.toLowerCase().trim().split(/\s+/)
+    const query=search.value.trim()
+    const words=query.toLowerCase().split(/\s+/)
     results.replaceChildren()
-    for(const item of entries){
-      const text=(item.title+' '+item.body).toLowerCase()
-      if(item.lang!==lang || !words.every(word=>text.includes(word)))continue
-      const title=document.createElement('h3')
-      title.textContent=item.title
-      const body=document.createElement('pre')
-      body.textContent=item.body
-      results.append(title,body)
-    }
+    sections.forEach(([,heading,rows],index)=>{
+      tabs.children[index].ariaPressed=String(!query && selected===index)
+      if(!query && selected!==index)return
+      const matches=rows.filter(row=>{
+        if(index===0 && query.length===1 && !/\d/.test(query))return row[2]===query
+        const data=Array.isArray(row)?row.flat(Infinity).join(' '):row
+        const text=(heading+' '+data).toLowerCase()
+        return words.every(word=>text.includes(word))
+      })
+      if(matches.length)renderSection(results,index,matches)
+    })
     if(!results.childElementCount)results.textContent='No matching entries.'
     results.scrollTop=0
   }
-  for(const tab of tabs)tab.onclick=()=>{lang=tab.dataset.reference;render()}
+  sections.forEach(([label],i)=>{
+    const tab=element(tabs,'button',label)
+    tab.onclick=()=>{selected=i;search.value='';render()}
+  })
   search.oninput=render
   search.value=''
   render()

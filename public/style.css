@@ -228,17 +228,54 @@ article button[aria-pressed=true] { color:var(--green); background:#254336 }
   #startSetup { padding:5px 10px }
 }
 
-#tracks button,#sheet [data-reference] {flex:1;min-width:62px}
+#tracks button {flex:1;min-width:62px}
 #tracks button[aria-pressed=true],#sheet button[aria-pressed=true],#debug {background:#203d32;color:var(--green)}
 #items {flex:1}
 .supported {white-space:nowrap;color:#adbad0}
-#sheet {width:min(700px,96vw);height:min(740px,92dvh)}
+#sheet {width:min(930px,96vw);height:min(880px,94dvh);padding:20px 24px}
 #sheet[open] {display:flex;flex-direction:column;gap:14px}
-#sheet .search {flex:5;min-width:0}
-#references {overflow:auto;min-height:0}
-#references h3 {color:#a6cafd;margin:18px 0 6px}
-#references h3:first-child {margin-top:0}
-#references pre {line-height:1.65}
+.ref-controls,#sheet nav {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ref-controls {justify-content:space-between;gap:10px}
+#sheet nav button {color:#bbb;font-size:13px}
+#sheet nav button[aria-pressed=true] {color:#99eac0}
+#sheet .search {min-width:140px;flex:1;max-width:290px}
+#sheet .search input {width:100%}
+#references {overflow:auto;min-height:0;scrollbar-gutter:stable;padding-right:3px}
+#references .ref-section {display:block;background:none;border:0;border-radius:0;margin-bottom:24px}
+#references h3 {color:#e8e8e8;font-size:15px;margin:4px 0 12px}
+#references table {width:100%;border-spacing:0;font-size:14px;text-align:left}
+#references td,#references th {padding:8px 11px;border-bottom:1px solid #363636;white-space:pre-line}
+#references th {font-size:12px;color:#bfbfbf;font-weight:600;background:#303030}
+#references tbody tr:hover,.instruction-columns>div>div:hover {background:#30383d}
+#references td:first-child,.instruction-columns,.format-bits {font-family:Consolas,'Liberation Mono',monospace}
+#references td:first-child {color:#aaceff}
+#references td:nth-child(2) {font-variant-numeric:tabular-nums;white-space:nowrap}
+.ascii-columns,.instruction-columns {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#references .ascii-columns :is(td,th) {padding:4px 7px;font-size:13px}
+.ascii-columns td {font-family:Consolas,'Liberation Mono',monospace}
+.ascii-columns td:nth-child(2) {color:#adadad}
+.ascii-columns td:last-child {font-weight:bold;text-align:center}
+.instruction-columns>div>div {display:flex;gap:6px;padding:7px 4px;border-bottom:1px solid #343434;font-size:13px}
+.instruction-columns b {min-width:6ch;color:#aaceff}
+.format-title {display:flex;align-items:center;gap:16px;font-weight:600;margin:22px 0 8px}
+.format-bits {display:flex;border:1px solid #555;border-radius:6px;overflow:hidden}
+.format-bits div {flex-basis:0;text-align:center;background:#2b2e35;padding:12px 0;color:#bbd8ff}
+.format-bits div+div {border-left:1px solid #555}
+.format-bits small {display:block;margin-top:6px;color:#ccc}
+@media(max-width:870px){
+  .ascii-columns,.instruction-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sheet .search {max-width:none}
+}
+@media(max-width:480px){
+  #sheet {padding:12px;gap:8px}
+  #sheet nav {gap:1px}
+  #sheet nav button {padding:4px 6px}
+  #references :is(td,th) {padding:6px;font-size:12px}
+  #references .ascii-columns :is(td,th) {padding:4px 2px;font-size:12px}
+  .instruction-columns {grid-template-columns:1fr;gap:0}
+  .format-bits {font-size:11px}
+  .format-bits small {font-size:10px}
+}
 #memoryCheck {cursor:pointer;font-size:12px;color:#ccc;gap:4px;white-space:nowrap}
 #memoryCheck input,.fixtures input[type=checkbox] {accent-color:var(--green);margin:0}
 #debug {min-height:25px;font-size:13px}
