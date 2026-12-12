@@ -1,0 +1,101 @@
+dialog.mips-debug {
+  color-scheme:dark;
+  width:min(1180px,96vw);
+  height:min(900px,94dvh);
+  max-width:100%;
+  max-height:100%;
+  padding:0;
+  color:#eee;
+  background:#1c1c1c;
+  --db-line:1px solid #393939;
+  --db-mono:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+.mips-debug[open] { display:flex; flex-direction:column }
+.mips-debug::backdrop { background:#000b }
+.mips-debug :is(.db-head,.db-controls,.db-bar,strong) { display:flex; align-items:center; gap:7px }
+.mips-debug :is(.db-head,.db-controls,.db-bar) { padding:7px 12px; border-bottom:var(--db-line) }
+.mips-debug .db-head strong { font-size:16px }
+.mips-debug .db-head strong svg { color:#36cf83 }
+.mips-debug :is(.db-close,.db-reload,.db-pc,select) { margin-left:auto }
+.mips-debug button { gap:6px; font-size:13px }
+.mips-debug .db-controls { background:#262626; flex-wrap:wrap }
+.mips-debug .db-controls button,.mips-debug .db-reload { background:#393939 }
+.mips-debug .db-controls .db-run { background:#214934; color:#67eda5 }
+.mips-debug :is(.db-controls button,.db-reload):enabled:hover { filter:brightness(1.3) }
+.mips-debug .db-count { font-variant-numeric:tabular-nums; margin-inline:6px; white-space:nowrap }
+.mips-debug input { flex:1; min-width:120px; accent-color:#36cf83; cursor:pointer }
+.mips-debug .db-message:not(:empty) {
+  padding:7px 14px; color:#ffd18a; background:#392f23;
+  max-height:18dvh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.mips-debug .db-body {
+  display:grid; flex:1; min-height:0;
+  grid-template-columns:minmax(0,1fr) clamp(364px,36%,446px);
+  grid-template-rows:minmax(0,1fr) clamp(118px,22%,190px);
+}
+.mips-debug :is(.db-source,.db-inspector,.db-io > div) {
+  display:flex; flex-direction:column; min-width:0; min-height:0;
+}
+.mips-debug .db-bar {
+  background:#252525; font-size:13px; min-height:41px; padding-block:5px;
+}
+.mips-debug .db-clear { color:#ff958d }
+.mips-debug .db-pc { font:var(--db-mono); color:#bbb }
+.mips-debug :is(.db-lines,.db-values,textarea,pre) {
+  flex:1; min-height:0; overflow:auto; font:var(--db-mono);
+}
+.mips-debug .db-lines { position:relative; padding-block:8px; tab-size:4 }
+.mips-debug .db-lines > div {
+  display:flex; align-items:center; white-space:pre; width:max-content; min-width:100%; padding-right:12px;
+}
+.mips-debug .db-lines button {
+  position:sticky; left:0; background:#1c1c1c; z-index:1; color:#999;
+  font:inherit; border-radius:0; min-height:26px; padding:0 10px;
+  justify-content:flex-end; min-width:62px; margin-right:10px;
+}
+.mips-debug .db-lines button::before {
+  content:""; width:10px; height:10px; border-radius:50%; margin-right:auto;
+}
+.mips-debug .db-lines button:hover::before { background:#864442 }
+.mips-debug .db-lines button[aria-pressed=true]::before { background:#ff716a }
+.mips-debug .db-lines [aria-current],
+.mips-debug .db-lines [aria-current] button { background:#403622; color:#ffe2a4 }
+.mips-debug .db-lines [aria-current] button { box-shadow:inset 3px 0 #ffb441 }
+.mips-debug .db-inspector { grid-area:1/2/3/3; border-left:var(--db-line) }
+.mips-debug .db-inspector .db-bar { padding-inline:7px; gap:2px }
+.mips-debug .db-inspector button { color:#bbb }
+.mips-debug .db-inspector button[aria-pressed=true] { background:#414141; color:white }
+.mips-debug select { font-size:13px; padding:4px; background:#303030 }
+.mips-debug .db-values {
+  display:grid; align-content:start; padding:6px; gap:1px; color:#ccc;
+}
+.mips-debug .db-registers { grid-template-columns:repeat(2,1fr) }
+.mips-debug .db-values div {
+  display:flex; justify-content:space-between; padding:5px 8px; background:#222; color:#eee;
+}
+.mips-debug .db-values span { color:#aaa }
+.mips-debug .db-values .db-changed { color:#70edaa; background:#1e3a2b; box-shadow:inset 2px 0 #36cf83 }
+.mips-debug .db-changed span { color:inherit }
+.mips-debug .db-io { display:grid; grid-template-columns:1fr 1fr; border-top:var(--db-line) }
+.mips-debug .db-io > div + div { border-left:var(--db-line) }
+.mips-debug :is(textarea,pre) {
+  margin:0; background:#191919; color:#eee; padding:10px 12px; border-radius:0;
+  white-space:pre-wrap; overflow-wrap:anywhere; resize:none;
+}
+@media (max-width:760px), (max-height:490px) {
+  dialog.mips-debug { width:100vw; height:100dvh; border:0; border-radius:0 }
+  .mips-debug .db-body {
+    overflow:auto; grid-template-columns:100%;
+    grid-template-rows:max(160px,40%) max(160px,37%) max(125px,23%);
+  }
+  .mips-debug .db-inspector { grid-area:auto; border:0; border-top:var(--db-line) }
+  .mips-debug :is(.db-head,.db-controls,.db-bar) { padding:4px 7px; gap:3px }
+  .mips-debug button { padding-inline:6px; gap:3px }
+  .mips-debug .db-count { margin-left:auto; font-size:12px }
+  .mips-debug .db-values { font-size:12px; padding:3px }
+  .mips-debug .db-values div { padding:4px }
+}
+@media (max-width:460px) {
+  .mips-debug input { flex-basis:100% }
+  .mips-debug .db-controls button:not(.db-first) svg { display:none }
+}
