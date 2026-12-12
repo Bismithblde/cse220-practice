@@ -1,13 +1,16 @@
 const topic = 'Midnight Arcade';
 const title = (stage, task) => `${topic} — ${stage}. ${task}`;
-const sample = (args, output, fixture) => ({
+const sample = (args, output, fixture, explanation) => ({
   input: '',
   output: output + '\n',
   args,
   ...(fixture === undefined ? {} : { fixture }),
+  ...(explanation && { explanation }),
 });
 
-const filterRules = 'ROOM must be nonempty. PREFIX may be empty. Neither argument may contain |. Preserve spaces and case in both arguments.';
+const filterRules = 'ROOM cannot be empty. PREFIX can be empty to select all teams. Neither may contain |. Keep spaces and capitalization exactly as given.';
+const recordRules = 'Read one ROOM|TEAM|TICKETS record per line. Skip lines unless they have exactly two | separators and three nonempty fields.';
+const matchRules = 'The room must match ROOM exactly and the team name must start with PREFIX. Spaces and case matter. Count repeated check-ins separately.';
 const fileRules = [
   'input.txt, when present, contains up to 1,000 lines of at most 120 ASCII bytes each, excluding the LF. Lines contain no NUL or CR bytes.',
   'The last line may end at EOF without an LF. Blank lines are allowed.',
@@ -48,9 +51,11 @@ export default [
     title: title(1, 'Set the filter'),
     difficulty: 'Easy',
     topic,
-    description: 'Set the scoreboard filter for Midnight Arcade. Your program takes exactly two command-line arguments after the executable name, ROOM and PREFIX. They select the room and the beginning of a team name in the next stage.\n\n' +
-      filterRules +
-      '\n\nIf the argument count is wrong or either argument is invalid, print INVALID FILTER on one line. Otherwise print Room: followed by a space and ROOM, then Teams: followed by a space and PREFIX on the next line. If PREFIX is empty, put ALL after Teams: instead. End each line with a newline.',
+    description: `Check which room and teams the scoreboard should show.
+
+Read exactly two command-line arguments after the program name. ROOM names the room and PREFIX gives the beginning of a team name. ${filterRules}
+
+If the number of arguments is wrong or either value is invalid, print only INVALID FILTER. Otherwise print Room: followed by a space and the room name. On the next line print Teams: followed by a space and the prefix. Use ALL for an empty prefix. End each line with a newline.`,
     constraints: ['Arguments are ASCII strings without line breaks.', 'Use command-line arguments. This stage has no stdin or file input.'],
     hints: [
       'What is argc when the runner passes two arguments? The executable name occupies argv[0].',
@@ -78,8 +83,8 @@ int main(int argc, char *argv[])
 }
 ` },
     examples: [
-      sample(['Moon Room', 'Pixel F'], 'Room: Moon Room\nTeams: Pixel F'),
-      sample(['Moon Room', ''], 'Room: Moon Room\nTeams: ALL'),
+      sample(['Moon Room', 'Pixel F'], 'Room: Moon Room\nTeams: Pixel F', undefined, 'Both arguments are valid. The spaces in Moon Room and Pixel F stay in the printed room and prefix.'),
+      sample(['Moon Room', ''], 'Room: Moon Room\nTeams: ALL', undefined, 'The second argument is present but empty, so the room stays Moon Room and the team line shows ALL.'),
     ],
     tests: [
       sample(['Moon Room'], 'INVALID FILTER'),
@@ -94,11 +99,17 @@ int main(int argc, char *argv[])
     title: title(2, 'Read the check-ins'),
     difficulty: 'Medium',
     topic,
-    description: 'Use the Stage 1 filter to count check-ins in input.txt. Take exactly ROOM and PREFIX as command-line arguments. ' +
-      filterRules +
-      '\n\nIf the filter is invalid, print INVALID FILTER. Otherwise open input.txt for reading and print INPUT UNAVAILABLE if the open fails. ' +
-      'Each record has the form ROOM|TEAM|TICKETS. Skip lines that do not have exactly two | separators or have any empty field. For this stage, treat TICKETS as any nonempty text. ' +
-      'Count every remaining record whose room equals ROOM and whose team starts with PREFIX. Both comparisons are case-sensitive. An empty prefix matches every team. Keep spaces as part of the fields and count repeated records separately. Print Matches: followed by a space and the count. Write exactly one line to stdout, ending with a newline.',
+    description: `Count the check-ins in input.txt that match a room and a team name prefix.
+
+Read exactly two command-line arguments, ROOM and PREFIX, in that order. ${filterRules}
+
+If the argument count or a value is invalid, print INVALID FILTER and stop. Otherwise open input.txt for reading. If it fails to open, print INPUT UNAVAILABLE and stop.
+
+${recordRules} For this stage, TICKETS can be any nonempty text.
+
+${matchRules}
+
+Print Matches: followed by a space and the count. In every case, write exactly one line to stdout ending with a newline.`,
     constraints: fileRules,
     hints: [
       'Validate the arguments first. Open input.txt with fopen in read mode and check the returned pointer before reading.',
@@ -147,8 +158,8 @@ int main(int argc, char *argv[])
 }
 ` },
     examples: [
-      sample(['Moon Room', 'Pixel F'], 'Matches: 2', log),
-      sample(['Moon Room', ''], 'Matches: 4', log),
+      sample(['Moon Room', 'Pixel F'], 'Matches: 2', log, 'In Moon Room, only Pixel Fox starts with Pixel F. Both check-ins count. Moon Room Annex is a different room.'),
+      sample(['Moon Room', ''], 'Matches: 4', log, 'The empty prefix accepts every team. Four check-ins are in Moon Room, including both visits by Pixel Fox.'),
     ],
     tests: [
       sample([], 'INVALID FILTER'),
@@ -166,13 +177,17 @@ int main(int argc, char *argv[])
     difficulty: 'Medium',
     topic,
     outputFile: true,
-    description: 'Turn the Stage 2 check-ins into a prize report. Take exactly three command-line arguments, ROOM, PREFIX, and MINIMUM. ' +
-      filterRules +
-      ' MINIMUM must be a nonempty string of digits 0 through 9 with a value from 0 through 999. Leading zeros are allowed.\n\n' +
-      'Create report.txt in write mode on every run. If the arguments are invalid, write INVALID FILTER to the report. Otherwise open input.txt and write INPUT UNAVAILABLE to the report if the open fails. ' +
-      'On success, apply the Stage 2 record and filter rules. Also skip any record whose TICKETS field fails the same digit and range rules as MINIMUM or is below MINIMUM. ' +
-      'Write one TEAM|TICKETS line per qualifying record, in input order, with the original team text and the numeric ticket count in decimal without leading zeros. Then write Matches: followed by a space and the qualifying count, and Total tickets: followed by a space and their ticket sum on the next line. ' +
-      'Include both summary lines even when no records qualify. End every report line with a newline and close the report before returning.',
+    description: `Write a prize report for check-ins that meet a minimum ticket count.
+
+Read exactly three command-line arguments in order, ROOM, PREFIX and MINIMUM. ${filterRules} MINIMUM must contain only digits 0 through 9, with at least one digit and a value from 0 to 999 inclusive. Leading zeros are allowed.
+
+Open report.txt in write mode on every run. If the argument count or any value is invalid, write only INVALID FILTER to the report. Otherwise open input.txt for reading. If that fails, write only INPUT UNAVAILABLE to the report.
+
+${recordRules} ${matchRules} Skip a record if TICKETS breaks the same digit or range rules as MINIMUM or its value is less than MINIMUM.
+
+For each qualifying check-in, write TEAM|TICKETS on its own line in input order. Keep the team name unchanged and write the decimal ticket count without leading zeros.
+
+Finish with Matches: followed by a space and the count, then Total tickets: followed by a space and the sum on the next line. Write both lines with zeros if no records qualify. End every report line with a newline and close the report before returning.`,
     constraints: [...fileRules, 'report.txt is writable. All graded output comes from report.txt.'],
     hints: [
       'Open report.txt with mode "w" before checking the arguments, so every path can write a report. Use fprintf or fputs and close the report on each exit path.',
@@ -251,8 +266,8 @@ int main(int argc, char *argv[])
 }
 ` },
     examples: [
-      sample(['Moon Room', 'Pixel', '008'], 'Pixel Fox|8\nPixel Toad|25\nPixel Fox|10\nMatches: 3\nTotal tickets: 43', log),
-      sample(['Moon Room', '', '26'], 'Neo Pixel|30\nMatches: 1\nTotal tickets: 30', log),
+      sample(['Moon Room', 'Pixel', '008'], 'Pixel Fox|8\nPixel Toad|25\nPixel Fox|10\nMatches: 3\nTotal tickets: 43', log, 'The minimum 008 means 8. In Moon Room, both Pixel Fox entries and Pixel Toad qualify. Their 8 + 25 + 10 tickets total 43. Neo Pixel does not start with Pixel.'),
+      sample(['Moon Room', '', '26'], 'Neo Pixel|30\nMatches: 1\nTotal tickets: 30', log, 'The empty prefix allows every team in Moon Room. Only Neo Pixel reaches 26 tickets, so the single match contributes all 30 tickets.'),
     ],
     tests: [
       sample(['Moon Room', ''], 'INVALID FILTER'),

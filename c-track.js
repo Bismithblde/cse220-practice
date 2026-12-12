@@ -45,7 +45,11 @@ export default [
     title: 'Find the Coldest Span',
     topic: 'Pointers',
     difficulty: 'Easy',
-    description: 'Read n followed by n temperatures. Implement bounds to find the first and last positions of the lowest temperature. Store pointers to those elements through the two output parameters. The driver prints the minimum and both zero-based indices, separated by spaces. The readings between them may be warmer.',
+    description: `Find the first and last times the temperature reached its lowest value.
+
+The input gives n followed by n temperatures. In bounds, store pointers to the first and last minimum readings in *first and *last. Warmer readings may come between them. If the minimum occurs once, both pointers must point to that same element.
+
+The supplied code prints the minimum, its first index and its last index separated by spaces. Indices start at 0.`,
     constraints: ['1 ≤ n ≤ 64. Temperatures are integers from −100 to 100.', 'Scan once. Leave the array unchanged.'],
     hints: [
       'A new minimum invalidates both positions. A tie changes only the last one.',
@@ -70,8 +74,8 @@ int main(void) {${readings}
 }
 `,
     examples: [
-      sample('6\n4 -2 0 5 -2 3', '-2 1 4', 'The two readings of −2 are three positions apart.'),
-      sample('3\n9 8 7', '7 2 2'),
+      sample('6\n4 -2 0 5 -2 3', '-2 1 4', 'The lowest temperature is −2. Counting from index 0, it first appears at 1 and appears again at 4.'),
+      sample('3\n9 8 7', '7 2 2', 'The minimum of 7 occurs only at index 2, so both indices are 2.'),
     ],
     tests: [
       sample('1\n100', '100 0 0'),
@@ -85,7 +89,11 @@ int main(void) {${readings}
     title: 'Compact Valid Readings',
     topic: 'Arrays',
     difficulty: 'Easy',
-    description: 'Read n followed by n readings. Discard values outside 0 through 100 inclusive, then collapse each run of equal surviving values to one copy. Do both steps in place and return the new length. Print that length followed by the retained readings in order, separated by spaces.',
+    description: `Remove invalid readings and consecutive duplicates.
+
+The input gives n followed by n readings. Keep only values from 0 through 100 inclusive. Among the remaining readings, keep just one copy of each group of equal neighbors. Removing an invalid reading can bring two equal values together.
+
+Write the result at the start of the same array in the original order. Return the new length from compact. The supplied code prints that length followed by the kept values, separated by spaces. If none remain, it prints just 0.`,
     constraints: ['0 ≤ n ≤ 64. Values range from −999 to 999.', 'Use one pass and constant extra space.'],
     hints: [
       'A discarded reading cannot break a run. Compare with the last value you kept.',
@@ -107,8 +115,8 @@ int main(void) {${readings}
 }
 `,
     examples: [
-      sample('7\n4 -1 4 6 6 101 4', '3 4 6 4', 'Removing −1 joins the first two 4s. The final 4 starts a new run.'),
-      sample('2\n101 -5', '0'),
+      sample('7\n4 -1 4 6 6 101 4', '3 4 6 4', 'Dropping −1 and 101 leaves 4 4 6 6 4. The adjacent pairs collapse to give three readings, 4 6 4.'),
+      sample('2\n101 -5', '0', '101 is above 100 and −5 is below 0. No readings remain, so only the length 0 prints.'),
     ],
     tests: [
       sample('0', '0'),
@@ -122,7 +130,13 @@ int main(void) {${readings}
     title: 'Fit a Display Label',
     topic: 'Strings',
     difficulty: 'Medium',
-    description: 'Read a byte capacity on the first line and a label on the second. Remove leading and trailing spaces and replace each internal run of spaces with a single hyphen. Return the full transformed length even when the destination is too small. Print that length, a space and the longest prefix that fits in square brackets. Capacity includes the terminating null byte.',
+    description: `Make a label fit in a fixed number of bytes.
+
+The first line gives the capacity in bytes. The second line contains the label. Remove spaces from both ends and replace each group of spaces between words with one hyphen.
+
+In fit, copy as much of the cleaned label as fits from the beginning, reserving one byte for the terminating null. Return the full cleaned length before shortening, excluding the null byte.
+
+The supplied code prints that length, a space and the saved text in square brackets. If the label is blank or the capacity is 1, the brackets are empty.`,
     constraints: ['1 ≤ capacity ≤ 32. The label contains 0 to 80 printable ASCII characters.', 'Only the ordinary space is a separator. Preserve punctuation and case.'],
     hints: [
       'Delay a separator until you see the next nonspace character. This also handles trailing spaces.',
@@ -163,8 +177,8 @@ int main(void) {
 }
 `,
     examples: [
-      sample('5\n  Red   Fox ', '7 [Red-]', 'Red-Fox needs eight bytes including the terminator. Four visible bytes fit.'),
-      sample('6\na  b c', '5 [a-b-c]'),
+      sample('5\n  Red   Fox ', '7 [Red-]', 'Trimming and joining the words gives Red-Fox, which has 7 characters. One of the 5 bytes holds the null, so only the first four characters (Red-) fit.'),
+      sample('6\na  b c', '5 [a-b-c]', 'The two gaps each become one hyphen. All 5 characters of a-b-c fit with one byte left for the null.'),
     ],
     tests: [
       sample('1\nA B', '3 []'),
@@ -179,7 +193,13 @@ int main(void) {
     title: 'Decode a Sensor Grid',
     topic: 'Data Representation',
     difficulty: 'Medium',
-    description: 'Read rows and columns, then one decimal byte per cell in row-major order. Bit 7 marks a valid measurement. Bits 6 through 0 hold a signed seven-bit two’s complement reading. For each column from left to right, print the sum of its valid readings on a separate line. Print EMPTY for a column with no valid readings.',
+    description: `Add up the valid sensor readings in each column.
+
+Read the row count and column count, then one decimal byte per cell, going left to right across each row from top to bottom.
+
+Ignore bytes with bit 7 clear. For valid bytes, the lower seven bits encode a signed reading in two’s complement. Read those bits as a number from 0 to 127. If it is 64 or more, subtract 128.
+
+Print one result per line from the leftmost column to the rightmost. Print EMPTY only when a column has no valid readings. A valid sum of zero prints as 0.`,
     constraints: ['1 ≤ rows, columns ≤ 8. Bytes range from 0 to 255.', 'Use the flat buffer supplied by main.'],
     hints: [
       'In a rectangular grid, how far apart are two cells in the same column?',
@@ -214,8 +234,8 @@ int main(void) {
 }
 `,
     examples: [
-      sample('2 3\n129 127 192\n255 0 191', '0\nEMPTY\n-1', 'The first column adds 1 and −1. The third adds −64 and 63.'),
-      sample('1 2\n128 64', '0\nEMPTY'),
+      sample('2 3\n129 127 192\n255 0 191', '0\nEMPTY\n-1', 'In the first column, 129 and 255 decode to 1 and −1, giving 0. Neither 127 nor 0 is valid. In the last column, 192 and 191 decode to −64 and 63, giving −1.'),
+      sample('1 2\n128 64', '0\nEMPTY', '128 has bit 7 set and all other bits clear, so it counts as a reading of 0. The second byte, 64, has bit 7 clear, so that column is EMPTY.'),
     ],
     tests: [
       sample('3 1\n192 192 192', '-192'),
@@ -229,7 +249,13 @@ int main(void) {
     title: 'Grow a Sample Log',
     topic: 'Dynamic Allocation',
     difficulty: 'Medium',
-    description: 'Read integers until EOF. Append each nonzero sample to a heap array. A zero undoes the latest remaining sample, if any. Start with a null pointer and zero capacity. Allocate two slots on the first append and double capacity whenever full. Never shrink. Print peak capacity, final count and remaining samples in insertion order on one line separated by spaces.',
+    description: `Keep a log of samples that lets you undo the latest entry.
+
+Read integers until the end of input. Append each nonzero value to the log. A zero removes the most recent remaining sample. Ignore zeros when the log is empty.
+
+Start with a null pointer and zero capacity. Use realloc to reserve two slots for the first sample. Whenever another sample would exceed capacity, double the number of slots. Never shrink the array.
+
+On one line, print the largest capacity reached, the final sample count and the remaining samples in insertion order, separated by spaces. If you never added a sample, print 0 0.`,
     constraints: ['At most 256 integers from −999 to 999. Input may contain only whitespace.', 'Use realloc. Free the array on every exit. Assume enough memory for judged inputs.'],
     hints: [
       'Keep the number of live entries separate from the allocated slot count. Undo changes only the former.',
@@ -265,8 +291,8 @@ int main(void) {
     return 0;`,
     after: '',
     examples: [
-      sample('5 7 9 0 -2', '4 3 5 7 -2', 'Appending 9 grows the log to four slots. Undo leaves that space available for −2.'),
-      sample('0 1 0 0', '2 0'),
+      sample('5 7 9 0 -2', '4 3 5 7 -2', 'Adding 9 grows the array from 2 to 4 slots. The zero removes 9 and −2 takes its place, leaving 3 samples in order, 5 7 −2.'),
+      sample('0 1 0 0', '2 0', 'The first zero does nothing. Adding 1 reserves two slots. The next zero removes 1 and the last zero does nothing, leaving two slots and no samples.'),
     ],
     tests: [
       sample('', '0 0'),
@@ -281,7 +307,13 @@ int main(void) {
     title: 'Remove Expired Jobs',
     topic: 'Linked Lists',
     difficulty: 'Medium',
-    description: 'Read the current time and n, then n job ID and deadline pairs in queue order. The driver builds a singly linked list. Remove and free every job whose deadline is at or before the current time. Preserve the remaining nodes in order. Print their IDs separated by spaces, or EMPTY if none remain.',
+    description: `Remove expired jobs from a queue.
+
+The input gives the current time and n, followed by n pairs in queue order. Each pair gives a job ID and its deadline. The supplied code builds a singly linked list from these pairs.
+
+In expire, unlink and free every job whose deadline is earlier than or equal to the current time, including jobs at the front. Keep the other nodes in their original order.
+
+The supplied code prints the remaining IDs separated by spaces, or EMPTY if the queue is empty.`,
     constraints: ['0 ≤ n ≤ 64. All IDs and times are integers from 0 to 999.', 'Use one pass, constant extra space and no new nodes in expire.'],
     hints: [
       'The first several jobs may all expire. Your function must change the caller’s head.',
@@ -325,8 +357,8 @@ int main(void) {
 }
 `,
     examples: [
-      sample('5 4\n7 5\n8 9\n3 2\n1 6', '8 1', 'Job 7 expires exactly at time 5. Job 3 has already expired.'),
-      sample('9 2\n1 0\n2 9', 'EMPTY'),
+      sample('5 4\n7 5\n8 9\n3 2\n1 6', '8 1', 'At time 5, job 7 is due and job 3 is overdue. Jobs 8 and 1 have later deadlines of 9 and 6, so they stay in that order.'),
+      sample('9 2\n1 0\n2 9', 'EMPTY', 'Both deadlines, 0 and 9, are at or before time 9. Removing both jobs leaves the queue empty.'),
     ],
     tests: [
       sample('1 0', 'EMPTY'),
@@ -341,7 +373,13 @@ int main(void) {
     topic: 'String Parsing',
     difficulty: 'Hard',
     exam: true,
-    description: 'Read one line containing zero or more groups. Each group is a decimal count from 1 to 99 without leading zeros followed by one ASCII letter. Repeat each letter by its count, preserving case. Print the expanded text in square brackets.\n\nPrint INVALID for any syntax error, even after a group that would exceed the output limit. For well-formed input expanding to more than 64 characters, print TOO LONG. Never print a partial result.',
+    description: `Expand a message by repeating each letter the requested number of times.
+
+Read one line of groups with no separators. Each group contains a decimal count from 1 to 99 with no leading zeros, immediately followed by one ASCII letter. Keep the letters in order and preserve their case.
+
+Check the entire line. If any group is malformed, print INVALID even if the message already exceeds the length limit. If every group is valid but the expanded text exceeds 64 characters, print TOO LONG.
+
+Otherwise print the complete text in square brackets. An empty line produces []. Never print part of a message.`,
     constraints: ['The line contains 0 to 120 printable ASCII characters. Spaces are invalid.', 'Use a 65-byte output buffer. Avoid integer overflow even on long digit sequences.'],
     hints: [
       'Separate syntax from capacity. You can stop writing when full, but still need to parse the rest.',
@@ -390,8 +428,8 @@ int main(void) {
 }
 `,
     examples: [
-      sample('2A3b1Z', '[AAbbbZ]'),
-      sample('65x2', 'INVALID', 'The missing letter after 2 takes precedence over the size error.'),
+      sample('2A3b1Z', '[AAbbbZ]', '2A gives AA, 3b gives bbb and 1Z gives Z. Joining them in order gives AAbbbZ.'),
+      sample('65x2', 'INVALID', '65x would produce 65 letters, but the final 2 has no letter after it. That error makes the result INVALID.'),
     ],
     tests: [
       sample('', '[]'),
@@ -407,7 +445,13 @@ int main(void) {
     topic: 'Linked Lists',
     difficulty: 'Hard',
     exam: true,
-    description: 'Read n, then n updates. Each update gives a part name and a signed quantity change. Maintain a singly linked list sorted by case-sensitive strcmp order, with one node per name and an initial quantity of zero for absent names.\n\nApply each change immediately. Insert a new node for a positive balance, update an existing balance, or unlink and free a node when its balance reaches zero. If a change would make the balance negative, reject that change alone and count it.\n\nPrint the rejection count on its own line, followed by one line per remaining part in sorted order with its name, a space and its quantity. An empty list produces only the count.',
+    description: `Track how many of each part you have without letting any quantity fall below zero.
+
+Read n followed by n updates. Each gives a part name and a signed change in quantity. Apply updates in order, starting with zero of every part. If a change would make a quantity negative, count one rejection, leave the quantity unchanged and continue.
+
+Keep a singly linked list sorted by name using case-sensitive strcmp order. Store one node per part with a positive quantity. Insert or update the node as needed. When its quantity reaches zero, unlink and free it.
+
+Print the rejection count on the first line. Then print each remaining part in sorted order, one per line, with a space between its name and quantity. If the list is empty, print only the count.`,
     constraints: ['0 ≤ n ≤ 200. Names contain 1 to 12 ASCII letters. Changes range from −1000 to 1000.', 'Copy each name into its node. The input buffer is reused. Free all nodes before exiting. Assume allocations succeed on judged inputs.'],
     hints: [
       'A later delivery cannot cancel an earlier rejection. Work through the updates in input order.',
@@ -477,8 +521,8 @@ int main(void) {
 }
 `,
     examples: [
-      sample('6\nNut 3\nBolt 2\nNut -4\nNut -1\nBolt -2\nAxle 5', '1\nAxle 5\nNut 2', 'Reject the withdrawal of four nuts. The next withdrawal leaves two. Both bolts are removed.'),
-      sample('3\nPin -1\nPin 2\nPin -2', '1'),
+      sample('6\nNut 3\nBolt 2\nNut -4\nNut -1\nBolt -2\nAxle 5', '1\nAxle 5\nNut 2', 'Only 3 nuts are available, so removing 4 fails once. Removing 1 then leaves 2 nuts. Both bolts are used up, leaving Axle 5 before Nut 2 in name order.'),
+      sample('3\nPin -1\nPin 2\nPin -2', '1', 'Removing a pin from zero stock causes one rejection. Adding 2 pins and removing both leaves no parts to list, so only 1 prints.'),
     ],
     tests: [
       sample('0', '0'),
