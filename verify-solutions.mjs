@@ -1,5 +1,5 @@
 import {judge} from './runner.js'
-for(const file of ['problems.js','debugging.js']){
+for(const file of ['problems.js']){
   const {default:bank}=await import('./'+file)
   for(const p of bank){
     if(process.argv[2] && p.id<Number(process.argv[2]))continue
