@@ -1,0 +1,70 @@
+name: Check launcher downloads
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        default: v1.0.0
+        description: Release tag
+permissions:
+  contents: read
+jobs:
+  startup:
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win-x64
+          - os: macos-latest
+            target: darwin-arm64
+          - os: macos-15-intel
+            target: darwin-x64
+          - os: ubuntu-latest
+            target: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Download the published archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TARGET: ${{ matrix.target }}
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "*-$TARGET.zip" -p SHA256SUMS
+      - name: Verify checksum, open launcher and load catalog
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, sys, time, urllib.request
+          path = next(pathlib.Path('.').glob('*.zip'))
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          assert digest + '  ' + path.name in pathlib.Path('SHA256SUMS').read_text().splitlines()
+          if sys.platform == 'win32':
+              subprocess.check_call(['tar','-xf',str(path)])
+              exe = 'CSE 220 Practice/CSE 220 Practice.exe'
+          else:
+              subprocess.check_call(['unzip','-q',str(path)])
+              exe = 'CSE 220 Practice/CSE 220 Practice'
+              if sys.platform == 'darwin':
+                  exe = 'CSE 220 Practice.app/Contents/MacOS/CSE 220 Practice'
+          proc = subprocess.Popen([str(pathlib.Path(exe).absolute())])
+          try:
+              for attempt in range(60):
+                  if proc.poll() is not None:
+                      raise RuntimeError('Launcher exited early')
+                  try:
+                      with urllib.request.urlopen('http://127.0.0.1:4224/api/problems',timeout=2) as res:
+                          assert len(json.load(res)) >= 13
+                      break
+                  except OSError:
+                      time.sleep(1)
+              else:
+                  raise TimeoutError('No local API')
+              with urllib.request.urlopen('http://127.0.0.1:4224/bundle.js') as res:
+                  assert len(res.read()) > 10000
+              with urllib.request.urlopen('http://127.0.0.1:4224/api/launcher') as res:
+                  print(json.load(res))
+          finally:
+              proc.terminate()
+          PY

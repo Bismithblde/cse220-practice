@@ -10,7 +10,7 @@ export function execute(lang,code,input,{args=[],fixture,outputFile=false}={}) {
       'localhost/practice220:1',lang==='c'?'c':'asm',...args],{
       env:{...process.env,SOURCE:code,PRACTICE_FIXTURE:fixture??'',
         PRACTICE_HAS_FIXTURE:fixture===undefined?'0':'1',PRACTICE_REPORT:outputFile?'1':'0'},
-      timeout:15000
+      windowsHide:true,timeout:15000
     })
     let size=0,out='',err=''
     for(const stream of [proc.stdout,proc.stderr]) stream.setEncoding('utf8').on('data',data=>{
