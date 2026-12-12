@@ -117,7 +117,7 @@ end_line:
 };
 
 const arrayLimits = ['1 ≤ n ≤ 64', 'Each value is between -10,000 and 10,000.'];
-const arrayInput = 'Read n, followed by n integers, one integer per line.';
+const arrayInput = 'Read the number of values n on the first line. Then read n integers, one per line.';
 const sequence = (a, ...rest) => sample([a.length, ...a], ...rest);
 
 export default [
@@ -126,11 +126,11 @@ export default [
     title: 'Count Set Bits',
     difficulty: 'Easy',
     topic: 'Bit Manipulation',
-    description: 'Read one nonnegative decimal integer n. Print the number of bits equal to 1 in its binary representation.\n\nFor zero, print 0.',
+    description: 'Count the 1s in the binary form of n.\n\nRead one nonnegative decimal integer n. Print the count, which is 0 when n is 0.',
     constraints: ['0 ≤ n ≤ 2,147,483,647'],
     examples: [
-      sample(13, 3, '13 in binary is 1101. Three positions contain a 1.'),
-      sample(32, 1, 'Only bit 5 is set, counting from bit 0 on the right.'),
+      sample(13, 3, '13 is 1101 in binary. The first, second and last digits are 1, so the count is 3.'),
+      sample(32, 1, '32 is 100000 in binary. Only the first digit is 1.'),
     ],
     tests: [sample(0, 0), sample(1, 1), sample(1431655765, 16), sample(2147483647, 31)],
     hints: [
@@ -161,11 +161,11 @@ done:
     title: 'Decode a Signed Byte',
     difficulty: 'Easy',
     topic: 'Data Representation',
-    description: 'A sensor stores a signed 8-bit reading in the low byte of a word. The upper bits contain flags.\n\nRead the word as a nonnegative decimal integer. Print the reading in decimal using two’s complement.',
+    description: 'A sensor stores its reading in the last 8 bits of a number.\n\nRead one nonnegative decimal integer called word. Ignore the flags in the higher bits and print the reading in decimal.\n\nThe last 8 bits use two’s complement. If their unsigned value is below 128, keep it. Otherwise, subtract 256.',
     constraints: ['0 ≤ word ≤ 65,535', 'The result is between -128 and 127.'],
     examples: [
-      sample(510, -2, '510 is 0x01FE. The low byte 0xFE represents -2.'),
-      sample(1031, 7, 'Discard the upper byte of 0x0407 to get 7.'),
+      sample(510, -2, '510 = 256 + 254, so the last 8 bits hold 254. Since 254 is at least 128, the reading is 254 − 256 = −2.'),
+      sample(1031, 7, '1031 = 4 × 256 + 7. The last 8 bits hold 7, which is below 128, so the reading stays 7.'),
     ],
     tests: [sample(128, -128), sample(65535, -1), sample(383, 127), sample(256, 0)],
     hints: [
@@ -186,11 +186,11 @@ done:
     title: 'Count Strict Peaks',
     difficulty: 'Easy',
     topic: 'Arrays',
-    description: arrayInput + '\n\nPrint how many values are strictly greater than both immediate neighbors. The endpoints never count.',
+    description: 'A peak is a value larger than both of its immediate neighbors.\n\n' + arrayInput + '\n\nPrint the number of peaks. A tie with either neighbor rules out a peak. The first and last values never count, so fewer than three values always give 0.',
     constraints: arrayLimits,
     examples: [
-      sequence([1, 4, 2, 5, 3], 2, 'Both 4 and 5 exceed their neighbors.'),
-      sequence([1, 3, 3, 1], 0, 'Neither 3 is strictly greater than the other.'),
+      sequence([1, 4, 2, 5, 3], 2, '4 is larger than 1 and 2, and 5 is larger than 2 and 3. That makes 2 peaks.'),
+      sequence([1, 3, 3, 1], 0, 'Each 3 has another 3 beside it. Neither is larger than both neighbors, so there are 0 peaks.'),
     ],
     tests: [sequence([5], 0), sequence([9, 7], 0), sequence([-5, -2, -3], 1), sequence([9, 1, 8, 0, 7, 9], 1)],
     hints: [
@@ -228,11 +228,11 @@ done:
     title: 'Find Word Boundaries',
     difficulty: 'Easy',
     topic: 'Strings',
-    description: 'Read one line of ASCII letters and spaces. Print the number of words. A word is a maximal run of letters.\n\nThere may be spaces before, after or between words.',
+    description: 'Count the words in one line of text.\n\nRead a line containing only ASCII letters and ordinary spaces. Each group of letters with no spaces between them counts as one word.\n\nPrint the word count. Ignore extra spaces before, between or after words. A line of only spaces gives 0.',
     constraints: ['1 to 128 characters, excluding the newline.', 'Only A–Z, a–z and ordinary spaces occur.'],
     examples: [
-      sample('one  two three', 3, 'The two spaces after one form a single gap.'),
-      sample('  Hi  ', 1, 'Only Hi contributes a word.'),
+      sample('one  two three', 3, 'The two spaces after “one” leave a single gap. The words are “one”, “two” and “three”, for a total of 3.'),
+      sample('  Hi  ', 1, 'The spaces on either side of “Hi” contain no letters, so “Hi” is the only word.'),
     ],
     tests: [sample('   ', 0), sample('X', 1), sample('a b C d E', 5), sample('z'.repeat(128), 1)],
     hints: [
@@ -271,11 +271,11 @@ done:
     title: 'Longest Run of Ones',
     difficulty: 'Medium',
     topic: 'Bit Manipulation',
-    description: 'Read a signed decimal integer n. Treat its bits as a 32-bit two’s complement word. Print the length of the longest consecutive run of 1 bits.\n\nThe highest and lowest bits are separate ends of the word. Runs cannot wrap around.',
+    description: 'Find the longest stretch of 1s in a 32-bit number.\n\nRead a signed decimal integer n and use its 32-bit two’s complement representation. Print the number of 1s in the longest unbroken stretch.\n\nA 0 breaks a stretch. Do not join a stretch at the end to one at the start. If all bits are 0, print 0.',
     constraints: ['-2,147,483,648 ≤ n ≤ 2,147,483,647'],
     examples: [
-      sample(119, 3, '1110111 contains two runs of length 3.'),
-      sample(-2, 31, 'All bits except the lowest bit are set.'),
+      sample(119, 3, '119 ends in 1110111 in binary. All earlier bits are 0. The middle 0 separates two groups of 3 ones, so the longest length is 3.'),
+      sample(-2, 31, 'In 32-bit two’s complement, −2 is 31 ones followed by a single 0. All 31 ones are together.'),
     ],
     tests: [sample(0, 0), sample(-1, 32), sample(-2147483647, 1), sample(60, 4), sample(455, 3)],
     hints: [
@@ -313,11 +313,11 @@ done:
     title: 'First Balance Index',
     difficulty: 'Medium',
     topic: 'Arrays',
-    description: arrayInput + '\n\nFind the first index where the sum strictly to its left equals the sum strictly to its right. An empty side sums to zero. Print the zero-based index, or -1 if no such index exists.',
+    description: 'Find the first position where the values on each side add up to the same total.\n\n' + arrayInput + '\n\nLeave out the value at the position you are checking. An empty side has a sum of 0.\n\nPrint the first matching index, counting from 0. If no position works, print -1.',
     constraints: arrayLimits,
     examples: [
-      sequence([2, -1, 8, 4, -3], 2, '2 + (-1) and 4 + (-3) both equal 1. Exclude the 8.'),
-      sequence([1, 2, 3], -1, 'None of the three positions balances.'),
+      sequence([2, -1, 8, 4, -3], 2, 'At index 2, leave out 8. The left sum is 2 + (−1) = 1 and the right sum is 4 + (−3) = 1. This is the first match.'),
+      sequence([1, 2, 3], -1, 'At indices 0, 1 and 2, the left and right sums are 0 and 5, 1 and 3, then 3 and 0. No pair matches, so print -1.'),
     ],
     tests: [sequence([42], 0), sequence([0, 0, 0], 0), sequence([3, -3, 9], 2), sequence([-3, 4, -2, -1], 1)],
     hints: [
@@ -364,11 +364,11 @@ done:
     title: 'Parse a Hex Field',
     difficulty: 'Medium',
     topic: 'Strings',
-    description: 'Read one line containing a hexadecimal field without a prefix. Print its decimal value, or -1 if any character is outside 0–9, A–F and a–f.\n\nDecode the characters one at a time without a library conversion routine.',
+    description: 'Convert a hexadecimal number to decimal.\n\nRead one line without a prefix. The digits 0–9 keep their usual values. A–F and a–f stand for 10 through 15. Leading zeros are allowed.\n\nRead one character at a time without using a library conversion routine. Print the decimal value, or print -1 if any character is invalid.',
     constraints: ['1 to 7 ASCII letters or digits.', 'Leading zeros are allowed.'],
     examples: [
-      sample('01aF', 431, '1 × 256 + 10 × 16 + 15 = 431.'),
-      sample('0x20', -1, 'The x is outside the allowed ranges.'),
+      sample('01aF', 431, 'The leading 0 adds nothing. With a worth 10 and F worth 15, the value is 1 × 256 + 10 × 16 + 15 = 431.'),
+      sample('0x20', -1, 'The x in 0x20 is not a hexadecimal digit. It makes the whole input invalid, so print -1.'),
     ],
     tests: [sample('0', 0), sample('FFFFFFF', 268435455), sample('aG', -1), sample('9b0', 2480), sample('g', -1)],
     hints: [
@@ -421,11 +421,11 @@ done:
     title: 'Recursive Common Divisor',
     difficulty: 'Medium',
     topic: 'Recursion',
-    description: 'Read two nonnegative integers a and b, one per line. Print the largest positive integer that divides them both.\n\nPractice recursive calls by having solve call itself with a smaller second argument. Every positive integer divides zero.',
+    description: 'Find the largest positive integer that divides both inputs evenly.\n\nRead two nonnegative integers a and b, one per line. At least one is positive. Print their greatest common divisor.\n\nWhen b is positive, have solve call itself with a smaller second argument. When b is 0, return a because every positive integer divides 0.',
     constraints: ['0 ≤ a, b ≤ 1,000,000', 'At least one input is positive.'],
     examples: [
-      sample([48, 18], 6, 'The common positive divisors are 1, 2, 3 and 6.'),
-      sample([0, 25], 25, '25 divides both 0 and 25.'),
+      sample([48, 18], 6, 'The positive divisors shared by 48 and 18 are 1, 2, 3 and 6. The largest is 6.'),
+      sample([0, 25], 25, '25 divides 0 and 25 evenly. No larger positive integer divides 25, so the answer is 25.'),
     ],
     tests: [sample([17, 0], 17), sample([99, 99], 99), sample([13, 21], 1), sample([1000000, 375000], 125000)],
     hints: [
@@ -456,11 +456,11 @@ base_case:
     title: 'Check Nested Delimiters',
     difficulty: 'Hard',
     topic: 'Stacks',
-    description: 'Read a line of round and square brackets. Print 1 if every closing bracket matches the most recent unmatched opening bracket and no openings remain. Otherwise print 0.\n\nSeparate balanced groups may appear side by side.',
+    description: 'Check whether the brackets close in the right order.\n\nRead one line containing only round and square brackets. Each closing bracket must match the most recent opening bracket that is still open.\n\nPrint 1 if every closing bracket matches and no brackets remain open. Otherwise, print 0. Complete pairs can sit side by side or inside other pairs.',
     constraints: ['1 to 128 characters.', 'Each character is one of ( ) [ ].'],
     examples: [
-      sample('([])[]', 1, 'The inner pair closes first, then the outer pair, then a separate pair.'),
-      sample('([)]', 0, 'The first closing parenthesis encounters an unmatched square bracket.'),
+      sample('([])[]', 1, 'The first [] closes inside (). The final [] forms a separate pair. Every bracket matches, so print 1.'),
+      sample('([)]', 0, 'The square bracket opened last, so it must close first. The closing parenthesis comes too soon, so print 0.'),
     ],
     tests: [sample('][', 0), sample('(()', 0), sample('[)', 0), sample('()[]]', 0), sample('['.repeat(64) + ']'.repeat(64), 1)],
     hints: [
@@ -513,11 +513,11 @@ cleanup:
     title: 'Best Nonadjacent Sum',
     difficulty: 'Hard',
     topic: 'Recursion',
-    description: arrayInput + '\n\nChoose any set of positions with no two consecutive indices. Print the largest possible sum of their values. Choosing nothing gives a sum of 0.\n\nPractice recursion by comparing two choices at the end of each prefix.',
+    description: 'Choose values with the largest possible sum without taking two neighboring positions.\n\n' + arrayInput + '\n\nPrint the largest sum. You may choose nothing for a sum of 0, so an all-negative list gives 0.\n\nUse recursion to compare two choices for the last value. If you skip it, solve for the remaining list. If you take it, add it to the best sum after removing both it and its left neighbor, if any.',
     constraints: ['1 ≤ n ≤ 12', arrayLimits[1]],
     examples: [
-      sequence([6, 10, 6], 12, 'Taking both endpoints beats taking the largest single value.'),
-      sequence([4, -3, 2, 8, 1], 12, 'Positions 0 and 3 give 4 + 8 = 12.'),
+      sequence([6, 10, 6], 12, 'Taking 10 rules out both 6s. Skipping 10 lets you take both for 6 + 6 = 12, which is larger.'),
+      sequence([4, -3, 2, 8, 1], 12, 'Taking 8 rules out 2 and 1 but leaves 4 available, giving 4 + 8 = 12. Skipping 8 gives at most 4 + 2 + 1 = 7.'),
     ],
     tests: [sequence([-4, -7, -1], 0), sequence([8], 8), sequence([2, 7, 9, 3, 1], 12), sequence([5, 6], 6), sequence(Array(12).fill(10000), 60000)],
     hints: [
