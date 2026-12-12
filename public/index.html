@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CSE 220 Practice</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/bundle.js"></script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <strong class="brand">CSE <span>220</span></strong>
+    <button id="list" aria-label="Problem List"><i data-i="List"></i><span>Problem List</span></button>
+    <button id="prev" aria-label="Previous problem"><i data-i="ChevronLeft"></i></button>
+    <button id="next" aria-label="Next problem"><i data-i="ChevronRight"></i></button>
+  </div>
+  <div class="actions">
+    <button id="run"><i data-i="Play"></i>Run</button>
+    <button id="submit"><i data-i="CloudUpload"></i>Submit</button>
+  </div>
+  <div class="tools">
+    <button id="progress"><span id="ring"></span><span id="count"></span></button>
+    <button id="keys" aria-label="Keyboard shortcuts"><i data-i="Keyboard"></i></button>
+  </div>
+</header>
+<nav id="mobile" aria-label="Workspace">
+  <button data-page="problem">Problem</button>
+  <button data-page="code">Code</button>
+  <button data-page="tests">Tests</button>
+</nav>
+<main data-page="problem">
+  <section id="problem" aria-label="Problem">
+    <div class="bar" id="sections">
+      <button data-section="description"><i data-i="FileText"></i>Description</button>
+      <button data-section="hints"><i data-i="Lightbulb"></i>Hints</button>
+      <button data-section="solution"><i data-i="BookOpen"></i>Solution</button>
+      <button data-section="history"><i data-i="History"></i>Submissions</button>
+    </div>
+    <article id="content">Loading…</article>
+  </section>
+  <div class="split" id="vertical" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Problem width" aria-valuenow="43"></div>
+  <div id="right">
+    <section id="code" aria-label="Code">
+      <div class="bar">
+        <strong><i data-i="CodeXml"></i>Code</strong>
+        <button id="expand" class="end" aria-label="Expand editor"><i data-i="Maximize"></i></button>
+      </div>
+      <div class="toolbar">
+        <label><select id="lang" aria-label="Programming language"><option value="c">C</option><option value="mips">MIPS</option></select><i data-i="ChevronDown"></i></label>
+        <small id="compiler"></small>
+        <button class="end" id="copy" aria-label="Copy code"><i data-i="Copy"></i></button>
+        <button id="reset" aria-label="Reset to starter code"><i data-i="RotateCcw"></i></button>
+      </div>
+      <div id="editor"></div>
+    </section>
+    <div class="split" id="horizontal" role="separator" tabindex="0" aria-label="Editor height" aria-valuenow="66"></div>
+    <section id="tests" aria-label="Tests">
+      <div class="bar">
+        <button id="testcase"><i data-i="SquareCheck"></i>Testcase</button>
+        <button id="result"><i data-i="Terminal"></i>Test Result</button>
+        <button id="collapse" class="end" aria-label="Collapse tests"><i data-i="ChevronDown"></i></button>
+      </div>
+      <div id="console" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<dialog id="drawer" aria-label="Problem List">
+  <div class="row"><h2>Problem List</h2><button class="end close" aria-label="Close problem list"><i data-i="X"></i></button></div>
+  <label class="search"><i data-i="Search"></i><input id="query" type="search" placeholder="Search problems" aria-label="Search problems" autofocus></label>
+  <div class="row filters">
+    <select aria-label="Difficulty" id="difficulty"><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+    <select aria-label="Topic" id="topic"><option value="">Topic</option></select>
+    <select aria-label="Status" id="status"><option value="">Status</option><option>Solved</option><option>Unsolved</option></select>
+  </div>
+  <div id="items"></div>
+</dialog>
+<dialog id="confirm" aria-label="Reset code">
+  <h2>Reset code?</h2>
+  <p id="warning"></p>
+  <div class="row"><button class="end close" autofocus>Cancel</button><button id="discard">Reset</button></div>
+</dialog>
+<dialog id="shortcuts" aria-label="Keyboard shortcuts">
+  <div class="row"><h2>Keyboard shortcuts</h2><button class="end close" aria-label="Close shortcuts"><i data-i="X"></i></button></div>
+  <p>Run <kbd>Ctrl / ⌘ + Enter</kbd></p>
+  <p>Submit <kbd>Ctrl / ⌘ + Shift + Enter</kbd></p>
+</dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>
