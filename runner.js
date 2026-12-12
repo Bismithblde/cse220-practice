@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process'
 
 export function execute(lang,code,input) {
   return new Promise((resolve,reject)=>{
-    const proc=spawn('podman',['run','--rm','--pull=never','--network=none','--read-only',
+    const proc=spawn('podman',['run','--rm','--log-driver=none','--pull=never','--network=none','--read-only',
       '--read-only-tmpfs=false','--tmpfs=/tmp:rw,exec,nosuid,nodev,size=32m,mode=1777',
       '--cap-drop=all','--security-opt=no-new-privileges','--memory=256m','--memory-swap=256m',
       '--pids-limit=64','--cpus=1','--timeout=8','--ulimit=nofile=128:128','-i','--env','SOURCE',

@@ -16,3 +16,8 @@ test('large C output is bounded', async()=>{
   assert.equal(result.status,'Output Limit Exceeded')
   assert.ok(result.actual.length<=32768)
 })
+test('C returning 125 is a program error, not a Podman failure',async()=>{
+  const result=await execute('c','int main(void){return 125;}','')
+  assert.equal(result.status,'Runtime Error')
+  assert.match(result.error,/125/)
+})
