@@ -166,3 +166,38 @@ article button[aria-pressed=true] { color:var(--green); background:#254336 }
   #console pre { padding:5px 10px }
   main { --bottom:max(205px,32%) }
 }
+
+[hidden] { display:none !important }
+#openImport { background:#2c2c2c; font-size:13px }
+.library { margin-top:auto; border-top:1px solid var(--line); padding-top:14px }
+.library a { color:#b8d5ff; font-size:13px; text-decoration:none }
+.library a:hover { text-decoration:underline }
+#importer { width:min(600px,95vw); max-height:92dvh; overflow-wrap:anywhere }
+#importer .promptBox { background:#292929; padding:14px; margin:18px 0; border-radius:9px }
+#importer p { font-size:14px; color:#ccc; margin:8px 0 }
+#importer details { padding:10px 0; margin:0 }
+#importer summary { font-weight:600; color:#eee }
+#importer summary small { font-weight:400; margin-top:3px }
+#importer .promptBox details { padding:0; border:0 }
+#importer .promptBox summary { color:#b8d5ff; font-size:13px; font-weight:400 }
+#importer pre { background:#181818; max-height:35dvh; overflow:auto; font-size:13px }
+#promptStatus { font-size:13px; color:var(--green) }
+#raw { border:1px solid #444; margin:8px 0; background:#181818 }
+#batchTitle { margin-bottom:2px }
+#batch { margin-top:14px }
+#batch > details { padding:13px 0 }
+#batch details details { margin:10px 0 0 18px; padding-bottom:0 }
+#batch details details summary { font-size:13px; color:#b8d5ff }
+#importer .trust { background:#332d23; border-radius:7px; padding:12px }
+.trust strong { color:#ffcb78 }
+#importError:not(:empty),#pending:not(:empty) { margin-top:12px; white-space:pre-wrap }
+#pending { color:var(--green) }
+.importActions { margin-top:16px }
+#importer .importActions button { padding:7px 15px }
+#importer .importActions .primary { background:#36cf83; color:#102519; font-weight:600 }
+#importer .importActions .primary:hover { background:#5ddd99 }
+@media (max-width:500px) {
+  #importer { padding:15px }
+  #importer .promptBox { padding:10px }
+  #importer .importActions button { padding:7px 10px }
+}

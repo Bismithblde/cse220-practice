@@ -20,6 +20,7 @@
     <button id="submit"><i data-i="CloudUpload"></i>Submit</button>
   </div>
   <div class="tools">
+    <button id="openImport"><i data-i="Plus"></i>Import</button>
     <button id="progress"><span id="ring"></span><span id="count"></span></button>
     <button id="keys" aria-label="Keyboard shortcuts"><i data-i="Keyboard"></i></button>
   </div>
@@ -74,6 +75,50 @@
     <select aria-label="Status" id="status"><option value="">Status</option><option>Solved</option><option>Unsolved</option></select>
   </div>
   <div id="items"></div>
+  <div class="row library">
+    <button id="addProblems"><i data-i="Plus"></i>Import problems</button>
+    <a class="end" href="/api/export" title="Export all imported problems" download>Export JSON</a>
+  </div>
+</dialog>
+<dialog id="importer" aria-labelledby="importTitle">
+  <div class="row">
+    <h2 id="importTitle">Import problems</h2>
+    <button class="end close" aria-label="Close import"><i data-i="X"></i></button>
+  </div>
+  <div id="compose">
+    <div class="promptBox">
+      <div class="row">
+        <strong>AI prompt</strong>
+        <button class="end" id="copyPrompt"><i data-i="Copy"></i>Copy prompt</button>
+      </div>
+      <p>Paste the prompt and your questions into your AI chat. Answer any clarifying questions, then bring back the JSON reply.</p>
+      <details id="promptDetails">
+        <summary>View prompt</summary>
+        <pre id="template" tabindex="0"></pre>
+      </details>
+      <div id="promptStatus" role="status"></div>
+    </div>
+    <div class="row">
+      <label for="raw"><strong>Problem JSON</strong></label>
+      <input type="file" id="jsonFile" accept=".json,.txt,application/json,text/plain" hidden>
+      <button class="end" id="browse"><i data-i="FileText"></i>Choose file</button>
+    </div>
+    <textarea id="raw" placeholder="Paste the AI reply here…" spellcheck="false" rows="7"></textarea>
+    <small>Up to 10 problems per batch. Preview runs no code.</small>
+  </div>
+  <div id="review" hidden>
+    <h3 id="batchTitle"></h3>
+    <small>Open each problem to inspect its C and MIPS code before running it.</small>
+    <div id="batch"></div>
+    <p class="trust"><strong>Only import code you trust.</strong> Verification runs both C and MIPS solutions against every case. The batch is saved only if all tests pass.</p>
+  </div>
+  <div role="alert"><div id="importError" class="failure"></div></div>
+  <div id="pending" role="status"></div>
+  <div class="row importActions">
+    <button id="back">Edit JSON</button>
+    <button class="end primary" id="preview">Preview</button>
+    <button class="end primary" id="verify">Verify &amp; import</button>
+  </div>
 </dialog>
 <dialog id="confirm" aria-label="Reset code">
   <h2>Reset code?</h2>

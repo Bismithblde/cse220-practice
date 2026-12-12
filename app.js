@@ -1,3 +1,4 @@
+import {setupImport} from './import-ui.js';
 import {createEditor} from './editor.js';
 import {
   createElement, List, ChevronLeft, ChevronRight, Play, CloudUpload, Keyboard,
@@ -20,7 +21,7 @@ for (const button of document.querySelectorAll('button[aria-label]')) button.tit
 for (const button of document.querySelectorAll('.close')) button.onclick = () => button.closest('dialog').close();
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.onclick = event => {
-    if (event.target !== dialog) return;
+    if (event.target !== dialog || dialog.dataset.locked) return;
     const {left,top,right,bottom} = dialog.getBoundingClientRect();
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
   };
@@ -162,6 +163,7 @@ function description() {
   const metadata = add(content, 'div', null, 'row metadata');
   add(metadata, 'span', current.difficulty, 'badge ' + current.difficulty);
   add(metadata, 'span', current.topic, 'badge').prepend(icon('Tag'));
+  if (current.custom) add(metadata, 'span', 'Imported', 'badge');
   if (solved(current.id)) add(metadata, 'span', 'Solved', 'row end success').prepend(icon('CircleCheck'));
   for (const paragraph of current.description.split(/\n\n+/)) add(content, 'p', paragraph);
   current.examples.forEach(({input,output,explanation}, i) => {
@@ -406,4 +408,8 @@ async function init() {
   }
 
 }
+setupImport({add, onImported(id) {
+  save('current', id);
+  location.reload();
+}});
 init();
