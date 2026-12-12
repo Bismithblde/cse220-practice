@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
 NAME = "CSE 220 Practice"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 NODE = "v24.24.0"
 CACHE = ROOT / ".cache" / f"node-{NODE}"
 DIST = ROOT / "dist"

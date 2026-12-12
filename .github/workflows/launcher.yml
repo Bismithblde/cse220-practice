@@ -4,7 +4,7 @@ on:
     inputs:
       tag:
         required: true
-        default: v1.1.0
+        default: v1.1.1
         description: Release tag
 permissions:
   contents: read
