@@ -1,6 +1,30 @@
 export default [
   {
     lang: 'c',
+    title: 'Structs, linked lists and ownership',
+    body: `typedef struct Node { int value; struct Node *next; } Node;
+For an object use node.value. For a pointer use p->value, equivalent to (*p).value. Struct assignment copies pointer values, so both copies may refer to the same allocation.
+A pointer to the incoming link lets you update the head and interior nodes in the same loop.
+Node **link = &head;
+while (*link && (*link)->value != key) link = &(*link)->next;
+if (*link) {
+    Node *old = *link;
+    *link = old->next;
+    free(old);
+}
+Only free nodes you own. Read the successor before releasing the node.`
+  },
+  {
+    lang: 'mips',
+    title: 'Floating-point registers and conversions',
+    body: `mtc1 $t0, $f0 copies the integer bits. cvt.s.w $f0, $f0 converts the signed word to a single-precision number.
+lwc1 and swc1 move a word between memory and a floating-point register.
+add.s, sub.s, mul.s and div.s take a destination and two source registers.
+c.lt.s $f0, $f2 tests whether the first value is smaller. bc1t label branches on true and bc1f label branches on false.
+trunc.w.s $f4, $f0 truncates toward zero. Use mfc1 $t1, $f4 to retrieve the resulting word.`
+  },
+  {
+    lang: 'c',
     title: 'C17 program structure and compilation',
     body: String.raw`Program entry: int main(void) { ... return 0; }
 Command-line form: int main(int argc, char *argv[])
@@ -73,7 +97,7 @@ Check preconditions such as non-null pointers and valid lengths at the function 
     title: 'C dynamic memory: malloc, calloc, realloc, free',
     body: String.raw`malloc(bytes) allocates uninitialized storage and returns NULL on failure. calloc(count, size) allocates and zeroes the bytes. Include <stdlib.h>.
 Prefer T *p = malloc(n * sizeof *p); sizeof *p follows the pointed-to type if it changes. Check multiplication overflow before computing count*size, then check p != NULL before use.
-realloc may move the allocation. Keep the old pointer until success: T *tmp = realloc(p, new_count * sizeof *p); if (tmp != NULL) p = tmp; else handle failure. Assigning realloc directly to p can lose the original block on failure.
+realloc may move the allocation. For a positive new size, keep the old pointer until success: T *tmp = realloc(p, new_count * sizeof *p); if (tmp != NULL) p = tmp; else handle failure. Assigning realloc directly to p can lose the original block on failure.
 free(p) releases a live allocation; free(NULL) is safe. Free each owned allocation exactly once. A leak is unfreed owned memory; use-after-free and double-free are errors.
 Do not read malloc storage before initializing it. calloc zeroes bytes, which is not a portable substitute for every possible typed initialization. Do not use a pointer after its allocation's lifetime ends.`
   },
@@ -81,7 +105,7 @@ Do not read malloc storage before initializing it. calloc zeroes bytes, which is
     lang: 'c',
     title: 'C file input and output',
     body: String.raw`FILE *fp = fopen(path, "r"); returns NULL if opening fails. Common modes: "r" read, "w" create/truncate for writing, "a" append; add "b" for binary mode where needed.
-Always check fopen before using the stream and fclose when finished. A successful fclose can still report a delayed write error.
+Always check fopen before using the stream and fclose when finished. If fclose returns EOF, a buffered write may have failed.
 Read a text line with fgets(line, sizeof line, fp). Loop while it returns non-NULL; after the loop, use ferror(fp) to distinguish an I/O error from ordinary EOF.
 For formatted records, require the expected assignment count: if (fscanf(fp, "%d", &x) != 1) handle malformed input or EOF. A failed conversion may leave the offending input unread, so avoid retrying without consuming it.
 Use fprintf for formatted output and fputs/fputc for plain text. Check return values if output errors matter. For binary I/O, fread/fwrite return item counts; compare against the requested count.

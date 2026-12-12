@@ -3,10 +3,12 @@ import {join} from 'node:path'
 import {judge} from './runner.js'
 import problems from './problems.js'
 import practical from './practical.js'
+import cTrack from './c-track.js'
+import mipsTrack from './mips-track.js'
 
 const folder = process.env.PRACTICE_DATA || '.practice'
 const file = join(folder, 'questions.json')
-export const catalog = [...problems, ...practical]
+export const catalog = [...problems, ...practical, ...cTrack, ...mipsTrack]
 try {
   catalog.push(...JSON.parse(await readFile(file, 'utf8')))
 } catch (error) {

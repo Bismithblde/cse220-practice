@@ -1,4 +1,3 @@
-const topic = 'MIPS';
 const sample = (input, output, explanation) => ({
   input: (Array.isArray(input) ? input.join('\n') : input) + '\n',
   output: output + '\n',
@@ -40,7 +39,6 @@ ${routine}
 ${extra}`;
   }
   return {
-    topic,
     ...metadata,
     starter: { mips: program(`    # TODO: Implement solve.
 ${results.map(register => `    move ${register}, $zero`).join('\n')}`) },
@@ -66,6 +64,7 @@ records_ready:`;
 export default [
   exercise({
     id: 30,
+    topic: 'Bytes and alignment',
     title: 'Read the Sensor Byte',
     difficulty: 'Easy',
     description: 'A sensor reading arrives as one 32-bit word containing four bytes. Read the word as a signed decimal integer, then read a byte index on the next line. In MARS little-endian memory, index 0 selects the least significant byte. Print the selected byte as a signed decimal value, then as an unsigned decimal value, each on its own line.',
@@ -89,6 +88,7 @@ export default [
   }),
   {
     id: 31,
+    topic: 'Strings',
     title: 'Clean Up a Radio Callsign',
     difficulty: 'Easy',
     description: 'Read one ASCII line. Count how many lowercase letters it contains, then convert those letters to uppercase in the same buffer. Print the count on the first line and the updated callsign on the second line. Preserve spaces, punctuation, digits, and letters that are already uppercase.',
@@ -124,10 +124,10 @@ next_char:
     nop
 end_line:
     sb $zero, 0($t0)`) },
-    topic,
   },
   exercise({
     id: 32,
+    topic: 'Bit Manipulation',
     title: 'Patch a Telemetry Header',
     difficulty: 'Medium',
     description: 'A 16-bit header packs a channel in bits 15–12, a signed six-bit adjustment in bits 11–6, and flags in bits 5–0. Read the header and a replacement channel, one integer per line. Print the original signed adjustment, followed by the updated header as an unsigned decimal number, each on its own line. Preserve the adjustment and flags.',
@@ -150,6 +150,7 @@ end_line:
   }),
   exercise({
     id: 33,
+    topic: 'Calling conventions',
     title: 'Total the Scanner Readings',
     difficulty: 'Medium',
     description: 'A scanner logs an array of packed readings. Each reading is an aligned word with a signed 16-bit measurement in its lower half and an unsigned 16-bit calibration reference in its upper half. Read the record count followed by that many packed words, one integer per line. Print the sum of absolute measurement errors, where each error is the measurement minus the reference. Implement solve as a loop that calls a separate procedure for each record address.',
@@ -209,7 +210,60 @@ error_done:
 `,
   }),
   exercise({
+    id: 38,
+    title: 'Flag Above-Average Lap Times',
+    topic: 'Heap and floating point',
+    difficulty: 'Medium',
+    description: 'A timing station sends n followed by n lap times in milliseconds, one integer per line. Allocate a heap array with syscall 9, store the readings, and compute their mean using single-precision floating point. Print the number of laps strictly slower than the mean. A larger time is slower.\n\nThe starter passes n in $a0. Read the lap times inside solve and return the count in $v0.',
+    constraints: ['1 ≤ n ≤ 64', '1 ≤ time ≤ 10000', 'Use a second pass over the stored array.'],
+    hints: [
+      'Allocate four bytes per reading. Keep n and the returned address safe while reusing $a0 and $v0 for syscalls.',
+      'Accumulate an integer sum. Move the sum and n into FPU registers with mtc1, then convert each with cvt.s.w before using div.s.',
+      'For each stored time, convert it to a float and use c.lt.s mean, time. If the comparison is false, skip the increment.',
+    ],
+    setup: readArgs('$a0'),
+    results: ['$v0'],
+    task: '# $a0 = n. Read n integers and return the count in $v0.',
+    examples: [sample([4,10,12,13,13],2,'The mean is 12. The lap of exactly 12 is excluded.'),sample([3,1,2,2],2)],
+    tests: [sample([1,9999],0),sample([3,4,4,4],0),sample([5,10000,1,1,1,1],1),sample([64,...Array(63).fill(10000),9999],63)],
+    body: `    move $t0, $a0
+    sll $a0, $t0, 2
+    li $v0, 9
+    syscall
+    move $t1, $v0
+    move $t2, $t1
+    move $t3, $zero
+    move $t4, $t0
+read_lap:
+    li $v0, 5
+    syscall
+    sw $v0, 0($t2)
+    addu $t3, $t3, $v0
+    addiu $t2, $t2, 4
+    addiu $t4, $t4, -1
+    bnez $t4, read_lap
+    nop
+    mtc1 $t3, $f0
+    cvt.s.w $f0, $f0
+    mtc1 $t0, $f2
+    cvt.s.w $f2, $f2
+    div.s $f0, $f0, $f2
+    move $v0, $zero
+count_lap:
+    lwc1 $f4, 0($t1)
+    cvt.s.w $f4, $f4
+    c.lt.s $f0, $f4
+    bc1f next_lap
+    nop
+    addiu $v0, $v0, 1
+next_lap:
+    addiu $t1, $t1, 4
+    bne $t1, $t2, count_lap
+    nop`,
+  }),
+  exercise({
     id: 34,
+    topic: 'Instruction encoding',
     title: 'Encode a Branch Fixup',
     difficulty: 'Medium',
     description: 'Implement the fixup an assembler applies when it learns a branch label’s address. Read the address of a beq instruction, the target address, and the source register numbers rs and rt, one integer per line. Print the encoded beq word in decimal, or print −1 if the signed 16-bit branch displacement cannot reach the target.',
@@ -246,6 +300,7 @@ fixup_done:`,
   }),
   exercise({
     id: 35,
+    topic: 'Datapath',
     title: 'Trace the Immediate Datapath',
     difficulty: 'Medium',
     description: 'Trace one instruction through the immediate path of a single-cycle MIPS datapath. Read an encoded addiu or ori instruction as a decimal word, then read the signed decimal value supplied by the rs register. Print the destination register number and then the signed decimal value at the writeback input, one per line. If the destination is register zero, still report the value at the writeback input. The supplied rs value is zero whenever rs is zero.',
@@ -284,6 +339,7 @@ writeback_done:`,
   }),
   exercise({
     id: 36,
+    topic: 'Pipeline hazards',
     title: 'Count Load-Use Bubbles',
     difficulty: 'Hard',
     description: 'Build a static hazard counter for a five-stage in-order MIPS pipeline with full forwarding. Read the instruction count and that many machine words, one decimal integer per line. Each word encodes lw, addiu, or addu. Print the number of one-cycle load-use stalls. In this stream, the only stall occurs when an instruction reads a nonzero register written by the immediately preceding lw. Count one stall even if both sources match.',
@@ -343,6 +399,7 @@ hazard_done:`,
   }),
   exercise({
     id: 37,
+    topic: 'Datapath',
     title: 'Run a Tiny MIPS Datapath',
     difficulty: 'Hard',
     exam: true,
