@@ -1,0 +1,1 @@
+Run relevant existing tests before changes and verify UI changes in a browser. Include progressive hints and tested C and MIPS solutions for every new problem. Commit each completed and tested change separately. Push the finished commits and check the remote branch before reporting completion.

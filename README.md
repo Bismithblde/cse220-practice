@@ -1,0 +1,41 @@
+# CSE 220 Practice
+
+A single-user coding workspace for C17 and MIPS32. Each problem includes a starter program, examples, progressive hints, and separate reference solutions in both languages.
+
+## Start locally
+
+Use Linux with Node.js 24, npm, curl, sha256sum and rootless Podman with cgroups v2. Run as a regular user.
+
+```sh
+npm ci
+npm run setup
+npm start
+```
+
+Open [the workspace](http://127.0.0.1:4220). Setup downloads the [MARS 4.5 release](https://github.com/dpetersanderson/MARS/releases/tag/v.4.5.1), verifies the pinned digest and builds a local Debian image with GCC and Java. Practice works offline after setup. Restart the server with `npm start` after rebooting.
+
+## Practice
+
+- Open **Problem List**, pick a problem and select C or MIPS. Each language has its own draft.
+- **Run** tests the examples. Select **Custom** to supply standard input. **Submit** also grades additional cases. Use Ctrl or Command + Enter to run and add Shift to submit.
+- **Hints** reveals one clue at a time. **Solution** has the full programs. See the [quick reference](REFERENCE.md) for registers, syscalls and C conventions.
+- Enter each integer on a separate line. MARS runs without delayed branching. Output comparisons ignore trailing whitespace at the end of the program output. Passing tests checks output only. Check any algorithm, register or recursion requirements yourself.
+- Drafts, progress and recent submissions live in this browser's local storage. Use the same browser and address each time. Clearing site data removes them.
+
+## Execution limits
+
+The local server accepts one job at a time. Each case runs inside a disposable container with networking disabled, a read-only root, temporary writable storage, one CPU, 256 MiB of memory and 64 processes. C execution has a two-second limit. MARS has four seconds and one million instructions. Combined output is capped at 32 KiB. Reported times include container startup and compilation.
+
+Keep this on loopback for personal use. Do not expose the service publicly or run untrusted third-party programs. The judge and answers are local and inspectable.
+
+## Verification
+
+```sh
+npm test
+npm run test:runner
+npm run verify
+npx playwright install chromium
+npm run test:e2e
+```
+
+The runner tests and full solution check need the local image. The browser tests also need a running server. Set CHROMIUM_EXECUTABLE_PATH to use an existing Chromium installation.
