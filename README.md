@@ -22,6 +22,15 @@ Open [the workspace](http://127.0.0.1:4220). Setup downloads the [MARS 4.5 relea
 - Enter each integer on a separate line. MARS runs without delayed branching. Output comparisons ignore trailing whitespace at the end of the program output. Passing tests checks output only. Check any algorithm, register or recursion requirements yourself.
 - Drafts, progress and recent submissions live in this browser's local storage. Use the same browser and address each time. Clearing site data removes them.
 
+## Add your own problems
+
+1. Open **Import** and choose **Copy prompt**. Paste it into your preferred AI chat and add your request. For example, “Give me three medium problems on byte offsets, signed loads and stack frames. Ask about my weak spots first.”
+2. Answer the AI's questions. Paste the JSON reply back into the app or choose a file. Each batch can contain 1–10 exercises. The [prompt](prompt.txt) includes a complete example.
+3. Preview the problems and inspect the programs. Preview runs no code. Only confirm code you trust. Verification runs both reference solutions on all examples and additional cases. Any failure rejects the entire batch. Give the error to the AI for correction and preview the updated JSON.
+4. Imported exercises appear alongside the built-ins. They are stored locally in `.practice/questions.json`, excluded from Git. **Export JSON** downloads all imported questions, including tests and solutions. When restoring more than ten, split the problems array into batches of ten or fewer.
+
+The app does not call an AI service or require an API key. Only share course material you are permitted to send to the chat service. Verification checks outputs against the supplied cases. Review the problem statement and expected answers for conceptual mistakes.
+
 ## Execution limits
 
 The local server accepts one job at a time. Each case runs inside a disposable container with networking disabled, a read-only root, temporary writable storage, one CPU, 256 MiB of memory and 64 processes. C execution has a two-second limit. MARS has four seconds and one million instructions. Combined output is capped at 32 KiB. Reported times include container startup and compilation.
@@ -33,6 +42,7 @@ Keep this on loopback for personal use. Do not expose the service publicly or ru
 ```sh
 npm test
 npm run test:runner
+npm run test:import
 npm run verify
 npx playwright install chromium
 npm run test:e2e
