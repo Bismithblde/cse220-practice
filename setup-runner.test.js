@@ -51,7 +51,7 @@ test('readiness tracks the runner image and setup reuses it without downloading'
   assert.equal(fetch.mock.callCount(), 0)
   assert.equal(messages.at(-1), 'Runner ready.')
   assert.deepEqual(await readdir(temp), [])
-  assert.match(await readFile(log, 'utf8'), /image exists localhost\/practice220:1/)
+  assert.match(await readFile(log, 'utf8'), /image exists localhost\/practice220:2/)
 })
 
 test('a corrupt simulator blocks the build, cleans the temporary context, and allows retry', {
@@ -62,7 +62,7 @@ test('a corrupt simulator blocks the build, cleans the temporary context, and al
     assert.equal(url, 'https://github.com/dpetersanderson/MARS/releases/download/v.4.5.1/Mars4_5.jar')
     const [scratch] = await readdir(temp)
     const context = join(temp, scratch, 'build')
-    assert.deepEqual((await readdir(context)).sort(), ['.containerignore', '.runtime', 'Containerfile', 'run.sh'])
+    assert.deepEqual((await readdir(context)).sort(), ['.containerignore', '.runtime', 'Containerfile', 'Trace.java', 'run.sh'])
     return new Response('corrupt download')
   })
   await assert.rejects(prepareRunner(() => {}), /SHA-256 verification failed for Mars4_5.jar/)

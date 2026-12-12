@@ -55,3 +55,27 @@ int main(int argc, char *argv[]) {
   assert.equal(missing.status,'Runtime Error');
   assert.match(missing.error,/did not create report.txt/);
 });
+
+test('diagnostics preserve successful warnings and catch a leaked allocation', async()=>{
+  const ok=await execute('c','int main(void){ int unused; return 0; }','',{diagnostics:true})
+  assert.match(ok.warnings,/unused variable/)
+  const leak=await execute('c','#include <stdlib.h>\nint main(void){ char *p=malloc(20); p[0]=1; }','',{diagnostics:true})
+  assert.equal(leak.status,'Runtime Error')
+  assert.match(leak.error,/LeakSanitizer/)
+  assert.match(leak.error,/main.c:2/)
+})
+
+test('MARS trace records real register changes and stack writes',async()=>{
+  const {trace}=await import('./trace.js')
+  const result=await trace(`.text
+main: li $t0, 0
+  addiu $t0, $t0, 42
+  sw $t0, 0($sp)
+  li $v0, 10
+  syscall`,'')
+  assert.equal(result.error,undefined)
+  assert.equal(result.frames[0].regs[8],0)
+  const last=result.frames.at(-1)
+  assert.equal(last.regs[8],42)
+  assert.ok(last.memory.some(([address,value])=>address===last.regs[29] && value===42))
+})

@@ -6,11 +6,15 @@ import {judge} from './runner.js'
 import {catalog,preview,verifyAndSave} from './catalog.js'
 import {parseBatch} from './imports.js'
 
+function validText(value,limit){
+  return typeof value==='string' && !value.includes('\0') && Buffer.byteLength(value)<=limit
+}
+
 export async function makeServer(port, launcher) {
   const bundle = launcher ? await readFile('public/bundle.js') :
     (await (await import('esbuild')).build({entryPoints:['app.js'],bundle:true,write:false,minify:true})).outputFiles[0].contents
   let busy=false
-  const assets={'/api/prompt':['prompt.txt','text/plain'],'/':['public/index.html','text/html'],'/style.css':['public/style.css','text/css']}
+  const assets={'/exam.css':['exam.css','text/css'],'/debugger.css':['debugger.css','text/css'],'/api/prompt':['prompt.txt','text/plain'],'/':['public/index.html','text/html'],'/style.css':['public/style.css','text/css']}
   return createServer(async(req,res)=>{
     const json=(body,status=200)=>{
       res.writeHead(status,{'Content-Type':'application/json'})
@@ -31,7 +35,7 @@ export async function makeServer(port, launcher) {
           if(req.method!=='POST'||origin!=='http://'+host||req.headers['content-type']!=='application/json')return fail('Forbidden',403)
           return json(launcher.start())
         }
-        if(req.method==='POST' && ['/api/import','/api/run'].includes(req.url) && launcher.status().state!=='ready'){
+        if(req.method==='POST' && ['/api/import','/api/run','/api/trace'].includes(req.url) && launcher.status().state!=='ready'){
           return fail('Complete code runner setup before running code.',503)
         }
       }
@@ -52,7 +56,7 @@ export async function makeServer(port, launcher) {
           return res.end(await readFile(path))
         }
       }
-      if(req.method!=='POST'||!['/api/run','/api/preview','/api/import'].includes(req.url))return fail('Not found',404)
+      if(req.method!=='POST'||!['/api/run','/api/trace','/api/preview','/api/import'].includes(req.url))return fail('Not found',404)
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return fail('JSON required',415)
       const chunks=[]
       let size=0
@@ -62,7 +66,7 @@ export async function makeServer(port, launcher) {
       }
       let data
       try{ data=JSON.parse(Buffer.concat(chunks).toString()) }catch{return fail('Invalid JSON')}
-      if(req.url!=='/api/run'){
+      if(req.url==='/api/import'||req.url==='/api/preview'){
         if(typeof data?.raw!=='string') return fail('Paste a JSON question or batch.')
         let batch
         try{batch=parseBatch(data.raw,catalog)}catch(e){return fail(e.message)}
@@ -75,13 +79,26 @@ export async function makeServer(port, launcher) {
         }finally{busy=false}
       }
       const {id,lang,code,mode,input=''}=data??{}
+      if(typeof code!=='string'||code.includes('\0')||Buffer.byteLength(code)>49152||typeof input!=='string'||Buffer.byteLength(input)>16384)return fail('Use up to 48 KiB of code and 16 KiB of input')
+      if(req.url==='/api/trace'){
+        if(busy)return fail('Runner busy. Try again shortly.',429)
+        busy=true
+        try {
+          const {trace}=await import('./trace.js')
+          return json(await trace(code,input))
+        } finally { busy=false }
+      }
       const p=catalog.find(p=>p.id===id)
       if(!p||!['c','mips'].includes(lang)||!Object.hasOwn(p.starter,lang)||!['custom','run','submit'].includes(mode))return fail('Invalid problem, language or mode')
-      if(mode==='custom'&&p.examples[0].args)return fail('Use a provided project case for arguments and files')
-      if(typeof code!=='string'||code.includes('\0')||Buffer.byteLength(code)>49152||typeof input!=='string'||Buffer.byteLength(input)>16384)return fail('Use up to 48 KiB of code and 16 KiB of input')
+      const custom = mode==='custom' && p.examples[0].args
+      const args = custom ? data.args : undefined
+      const fixture = custom ? data.fixture : undefined
+      if(custom && (!Array.isArray(args) || args.length>16 || args.some(arg=>!validText(arg,1024))))return fail('Use up to 16 arguments of at most 1 KiB each.')
+      if(fixture!==undefined && !validText(fixture,16384))return fail('Use a file of at most 16 KiB.')
+      const diagnostics = lang==='c' && mode!=='submit' && data.diagnostics===true
       if(busy)return fail('Runner busy. Try again shortly.',429)
       busy=true
-      try{return json(await judge(p,{lang,code,mode,input}))}finally{busy=false}
+      try{return json(await judge(p,{lang,code,mode,input,args,fixture,diagnostics}))}finally{busy=false}
     }catch(e){
       console.error(e)
       if(launcher) launcher.check()

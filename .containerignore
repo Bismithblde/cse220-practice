@@ -2,3 +2,4 @@
 !.runtime
 !.runtime/Mars.jar
 !run.sh
+!Trace.java

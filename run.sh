@@ -1,9 +1,19 @@
 #!/bin/sh
 set -eu
+if [ "$1" = trace ]; then
+  printf '%s' "$SOURCE" > main.asm
+  unset SOURCE
+  exec timeout -k 1 5 java -Xmx96m -Xss512k -XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1 -Duser.home=/tmp -Djava.awt.headless=true -cp /opt:/opt/Mars.jar Trace main.asm
+fi
 printf '%s' "$SOURCE" > "main.$1"
 unset SOURCE
 if [ "$1" = c ]; then
-  gcc -std=c17 -pedantic-errors -Wall -Wextra -O0 -fno-diagnostics-color main.c -o main || exit 100
+  flags=''
+  if [ "${PRACTICE_CHECK:-0}" = 1 ]; then
+    flags='-g -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer'
+    export ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:exitcode=1
+  fi
+  gcc $flags -std=c17 -pedantic-errors -Wall -Wextra -O0 -fno-diagnostics-color main.c -o main || exit 100
   # Keep student exit codes separate from compiler and container errors.
   shift
   if [ "${PRACTICE_HAS_FIXTURE:-0}" = 1 ]; then

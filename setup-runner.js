@@ -9,7 +9,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 import {promisify} from 'node:util'
 
 const exec = promisify(execFile)
-const image = 'localhost/practice220:1'
+const image = 'localhost/practice220:2'
 const machineName = 'podman-machine-default'
 const release = 'https://github.com/podman-container-tools/podman/releases/download'
 const installers = {
@@ -208,7 +208,7 @@ async function buildImage(temp, progress) {
   const context = join(temp, 'build')
   const runtime = join(context, '.runtime')
   await mkdir(runtime, {recursive: true})
-  await Promise.all(['Containerfile', 'run.sh', '.containerignore'].map(name =>
+  await Promise.all(['Containerfile', 'Trace.java', 'run.sh', '.containerignore'].map(name =>
     copyFile(new URL(name, import.meta.url), join(context, name))
   ))
   progress('Downloading and verifying the MARS simulator…')
