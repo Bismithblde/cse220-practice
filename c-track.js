@@ -45,7 +45,7 @@ export default [
     title: 'Find the Coldest Span',
     topic: 'Pointers',
     difficulty: 'Easy',
-    description: `In bounds, set *first and *last to the addresses of the first and last minimum temperatures. If the minimum occurs once, both point to it.`,
+    description: `Set *first and *last to point to the first and last occurrences of the minimum value in a. If it occurs once, both pointers must point to that element.`,
     constraints: ['1 ≤ n ≤ 64. Temperatures are integers from −100 to 100.', 'Scan once. Leave the array unchanged.'],
     hints: [
       'A new minimum invalidates both positions. A tie changes only the last one.',
@@ -85,9 +85,11 @@ int main(void) {${readings}
     title: 'Compact Valid Readings',
     topic: 'Arrays',
     difficulty: 'Easy',
-    description: `In compact, discard values outside 0–100 and merge consecutive duplicates. Write the result at the start of the same array in order. Return the new length.
+    description: `Keep readings from 0 through 100 in their original order. Then replace each group of adjacent duplicates with one copy.
 
-[4, -1, 4, 6, 4] → [4, 6, 4]. Return 3.`,
+Write the result into the first k slots of a and return k. The remaining slots are ignored.
+
+[4, -1, 4, 6, 4] → [4, 6, 4, _, _]. Return 3.`,
     constraints: ['0 ≤ n ≤ 64. Values range from −999 to 999.', 'Use one pass and constant extra space.'],
     hints: [
       'A discarded reading cannot break a run. Compare with the last value you kept.',
@@ -109,7 +111,7 @@ int main(void) {${readings}
 }
 `,
     examples: [
-      sample('7\n4 -1 4 6 6 101 4', '3 4 6 4', 'Dropping −1 and 101 leaves 4 4 6 6 4. The adjacent pairs collapse to give three readings, 4 6 4.'),
+      sample('7\n4 -1 4 6 6 101 4', '3 4 6 4', 'Removing −1 brings the first two 4s together. The last 4 stays because 6 separates it from the others. Return 3. The starter prints 3 followed by the three kept values.'),
       sample('2\n101 -5', '0', '101 is above 100 and −5 is below 0. No readings remain, so only the length 0 prints.'),
     ],
     tests: [
@@ -124,7 +126,9 @@ int main(void) {${readings}
     title: 'Fit a Display Label',
     topic: 'Strings',
     difficulty: 'Medium',
-    description: `In fit, trim spaces and replace each internal run of spaces with one hyphen. Save the longest prefix that fits, including room for a null terminator. Return the full cleaned length before truncation, excluding the terminator.`,
+    description: `Trim spaces from both ends of src and replace each group of internal spaces with one hyphen.
+
+Copy up to cap − 1 characters of the result into dst and null-terminate it. Return the full cleaned length, even if you had to truncate it.`,
     constraints: ['1 ≤ capacity ≤ 32. The label contains 0 to 80 printable ASCII characters.', 'Only the ordinary space is a separator. Preserve punctuation and case.'],
     hints: [
       'Delay a separator until you see the next nonspace character. This also handles trailing spaces.',
@@ -181,7 +185,9 @@ int main(void) {
     title: 'Decode a Sensor Grid',
     topic: 'Data Representation',
     difficulty: 'Medium',
-    description: `Read rows, columns and row-major bytes. Ignore bytes with bit 7 clear. Interpret the low 7 bits as signed two’s complement. Print each column sum on its own line, left to right, or EMPTY for no valid readings.`,
+    description: `For each column of grid, print the sum of valid readings or EMPTY if none are valid. Print one line per column from left to right.
+
+A byte is valid when bit 7 is set. Its low 7 bits hold a signed two’s complement reading.`,
     constraints: ['1 ≤ rows, columns ≤ 8. Bytes range from 0 to 255.', 'Use the flat buffer supplied by main.'],
     hints: [
       'In a rectangular grid, how far apart are two cells in the same column?',
@@ -231,7 +237,11 @@ int main(void) {
     title: 'Grow a Sample Log',
     topic: 'Dynamic Allocation',
     difficulty: 'Medium',
-    description: `Read integers to EOF. Append nonzeros and use 0 to undo the last append if possible. Start with NULL and capacity 0. Grow to 2 slots, then double when full. Never shrink. Print capacity, count and remaining values in order on one space-separated line.`,
+    description: `Read integers until EOF. Append each nonzero value. A zero removes the most recent value if one exists.
+
+Start with NULL and zero capacity. Allocate two slots on the first append, then double capacity whenever full. Never shrink.
+
+Print capacity, count and remaining values in order on one space-separated line.`,
     constraints: ['At most 256 integers from −999 to 999. Input may contain only whitespace.', 'Use realloc. Free the array on every exit. Assume enough memory for judged inputs.'],
     hints: [
       'Keep the number of live entries separate from the allocated slot count. Undo changes only the former.',
@@ -283,7 +293,7 @@ int main(void) {
     title: 'Remove Expired Jobs',
     topic: 'Linked Lists',
     difficulty: 'Medium',
-    description: `In expire, unlink and free every job with deadline ≤ now. Update the head as needed and preserve the order of surviving nodes.`,
+    description: `Remove and free every node whose deadline is at or before now. Set *head to the first surviving node or NULL. Keep the survivors in their original order.`,
     constraints: ['0 ≤ n ≤ 64. All IDs and times are integers from 0 to 999.', 'Use one pass, constant extra space and no new nodes in expire.'],
     hints: [
       'The first several jobs may all expire. Your function must change the caller’s head.',
@@ -343,7 +353,9 @@ int main(void) {
     topic: 'String Parsing',
     difficulty: 'Hard',
     exam: true,
-    description: `Expand each count-letter pair in one line, preserving case. Counts are 1–99 without leading zeros. Letters are ASCII. Print INVALID for any malformed input, otherwise TOO LONG if expansion exceeds 64 characters, otherwise the text in brackets. An empty line gives [].`,
+    description: `Expand each count followed by an ASCII letter, preserving case. For example, 2a1B gives [aaB]. Counts must be 1–99 with no leading zeros.
+
+Print INVALID if any group is malformed. Otherwise, print TOO LONG if the result exceeds 64 characters. Print valid results in brackets, including [] for empty input.`,
     constraints: ['The line contains 0 to 120 printable ASCII characters. Spaces are invalid.', 'Use a 65-byte output buffer. Avoid integer overflow even on long digit sequences.'],
     hints: [
       'Separate syntax from capacity. You can stop writing when full, but still need to parse the rest.',
@@ -409,7 +421,9 @@ int main(void) {
     topic: 'Linked Lists',
     difficulty: 'Hard',
     exam: true,
-    description: `In apply, update a part’s quantity, starting at zero. Reject changes that would make it negative. Keep one node per positive quantity in strcmp order. Unlink and free nodes that reach zero.`,
+    description: `Add delta to the quantity for name, starting at zero for a new part. If the result would be negative, leave the list unchanged and return 0.
+
+Keep one node per positive quantity in strcmp order. Unlink and free a node when its quantity reaches zero. Return 1 on success or -1 on allocation failure.`,
     constraints: ['0 ≤ n ≤ 200. Names contain 1 to 12 ASCII letters. Changes range from −1000 to 1000.', 'Copy each name into its node. The input buffer is reused. Free all nodes before exiting. Assume allocations succeed on judged inputs.'],
     hints: [
       'A later delivery cannot cancel an earlier rejection. Work through the updates in input order.',

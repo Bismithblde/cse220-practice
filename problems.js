@@ -126,7 +126,7 @@ export default [
     title: 'Count Set Bits',
     difficulty: 'Easy',
     topic: 'Bit Manipulation',
-    description: `Read n and print the number of 1 bits in its binary representation.`,
+    description: `Return the number of 1s in the binary representation of n.`,
     constraints: ['0 ≤ n ≤ 2,147,483,647'],
     examples: [
       sample(13, 3, '13 is 1101 in binary. The first, second and last digits are 1, so the count is 3.'),
@@ -161,7 +161,7 @@ done:
     title: 'Decode a Signed Byte',
     difficulty: 'Easy',
     topic: 'Data Representation',
-    description: `Read a decimal word. Print its low 8 bits as a signed two’s complement integer.`,
+    description: `Return the low byte of word as a signed 8-bit integer. Ignore all higher bits.`,
     constraints: ['0 ≤ word ≤ 65,535', 'The result is between -128 and 127.'],
     examples: [
       sample(510, -2, '510 = 256 + 254, so the last 8 bits hold 254. Since 254 is at least 128, the reading is 254 − 256 = −2.'),
@@ -186,7 +186,7 @@ done:
     title: 'Count Strict Peaks',
     difficulty: 'Easy',
     topic: 'Arrays',
-    description: `Read n, then n integers, one per line. Count and print the interior values strictly greater than both neighbors.`,
+    description: `Return the number of elements in a that are strictly greater than both neighbors. The first and last elements never count.`,
     constraints: arrayLimits,
     examples: [
       sequence([1, 4, 2, 5, 3], 2, '4 is larger than 1 and 2, and 5 is larger than 2 and 3. That makes 2 peaks.'),
@@ -228,7 +228,7 @@ done:
     title: 'Find Word Boundaries',
     difficulty: 'Easy',
     topic: 'Strings',
-    description: `Read one line. Print the number of words, counting each uninterrupted run of letters once.`,
+    description: `Return the number of words in s. Each run of consecutive letters counts as one word. Ignore extra spaces.`,
     constraints: ['1 to 128 characters, excluding the newline.', 'Only A–Z, a–z and ordinary spaces occur.'],
     examples: [
       sample('one  two three', 3, 'The two spaces after “one” leave a single gap. The words are “one”, “two” and “three”, for a total of 3.'),
@@ -271,7 +271,7 @@ done:
     title: 'Longest Run of Ones',
     difficulty: 'Medium',
     topic: 'Bit Manipulation',
-    description: `Read a signed integer. Print the longest run of consecutive 1s in its 32-bit two’s complement representation. No wraparound.`,
+    description: `Return the length of the longest run of 1s in the 32-bit two’s complement representation of n. The ends do not wrap around.`,
     constraints: ['-2,147,483,648 ≤ n ≤ 2,147,483,647'],
     examples: [
       sample(119, 3, '119 ends in 1110111 in binary. All earlier bits are 0. The middle 0 separates two groups of 3 ones, so the longest length is 3.'),
@@ -313,7 +313,7 @@ done:
     title: 'First Balance Index',
     difficulty: 'Medium',
     topic: 'Arrays',
-    description: `Read n, then n integers, one per line. Print the first zero-based index where the sums strictly to its left and right are equal. Empty sums are 0. Print -1 if none exists.`,
+    description: `Return the smallest index i where the sum before a[i] equals the sum after it. An empty side sums to 0. Return -1 if no index qualifies.`,
     constraints: arrayLimits,
     examples: [
       sequence([2, -1, 8, 4, -3], 2, 'At index 2, leave out 8. The left sum is 2 + (−1) = 1 and the right sum is 4 + (−3) = 1. This is the first match.'),
@@ -364,7 +364,7 @@ done:
     title: 'Parse a Hex Field',
     difficulty: 'Medium',
     topic: 'Strings',
-    description: `Read a hex string without a prefix. Convert it digit by digit without library conversion routines. Accept either case. Print the decimal value or -1 for invalid input.`,
+    description: `Convert s from hexadecimal to an integer, one digit at a time. Accept 0–9, A–F and a–f. Return -1 for any other character. Do not use a library conversion routine.`,
     constraints: ['1 to 7 ASCII letters or digits.', 'Leading zeros are allowed.'],
     examples: [
       sample('01aF', 431, 'The leading 0 adds nothing. With a worth 10 and F worth 15, the value is 1 × 256 + 10 × 16 + 15 = 431.'),
@@ -421,7 +421,7 @@ done:
     title: 'Recursive Common Divisor',
     difficulty: 'Medium',
     topic: 'Recursion',
-    description: `Read a and b on separate lines. Implement solve recursively to compute and print their GCD. Reduce b on each call and return a when b is 0.`,
+    description: `Return the greatest common divisor of a and b using recursion. If b is zero, return a. Otherwise, reduce b with each call.`,
     constraints: ['0 ≤ a, b ≤ 1,000,000', 'At least one input is positive.'],
     examples: [
       sample([48, 18], 6, 'The positive divisors shared by 48 and 18 are 1, 2, 3 and 6. The largest is 6.'),
@@ -456,7 +456,7 @@ base_case:
     title: 'Check Nested Delimiters',
     difficulty: 'Hard',
     topic: 'Stacks',
-    description: `Read one line of brackets. Print 1 if all pairs match and nest correctly, otherwise 0.`,
+    description: `Return 1 if every closing bracket matches the most recent unmatched opening bracket and none remain open. Otherwise return 0. For example, ([]) is valid and ([)] is invalid.`,
     constraints: ['1 to 128 characters.', 'Each character is one of ( ) [ ].'],
     examples: [
       sample('([])[]', 1, 'The first [] closes inside (). The final [] forms a separate pair. Every bracket matches, so print 1.'),
@@ -513,7 +513,7 @@ cleanup:
     title: 'Best Nonadjacent Sum',
     difficulty: 'Hard',
     topic: 'Recursion',
-    description: `Read n, then n integers, one per line. Recursively find and print the largest sum of nonadjacent elements. Consider taking or skipping the last element. Choosing none gives 0.`,
+    description: `Return the largest sum you can get by choosing nonadjacent elements of a. Choosing nothing gives 0. Use recursion to compare taking and skipping the last element.`,
     constraints: ['1 ≤ n ≤ 12', arrayLimits[1]],
     examples: [
       sequence([6, 10, 6], 12, 'Taking 10 rules out both 6s. Skipping 10 lets you take both for 6 + 6 = 12, which is larger.'),
