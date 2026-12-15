@@ -263,10 +263,13 @@ function description() {
   if (solved(current.id,lang)) add(metadata, 'span', 'Solved', 'row end success').prepend(icon('CircleCheck'));
   if (isProject(current)) stages();
   for (const paragraph of current.description.split(/\n\n+/)) add(content, 'p', paragraph);
+  const ul = add(content, 'ul');
+  for (const line of current.constraints) add(add(ul,'li'), 'code', line);
   current.examples.forEach((example, i) => {
     const {output,explanation} = example;
-    add(content, 'h3', 'Example ' + (i+1) + ':');
-    const block = add(content, 'div', null, 'example');
+    const details = add(content, 'details');
+    add(details, 'summary', 'Example ' + (i+1));
+    const block = add(details, 'div', null, 'example');
     function line(label, text, raw) {
       const pre = add(block, 'pre');
       add(pre, 'b', label + ':');
@@ -281,9 +284,6 @@ function description() {
       note.append(explanation);
     }
   });
-  add(content, 'h3', 'Constraints:');
-  const ul = add(content, 'ul');
-  for (const line of current.constraints) add(add(ul,'li'), 'code', line);
 }
 function hints() {
   const count = revealed.get(current.id) || 0;

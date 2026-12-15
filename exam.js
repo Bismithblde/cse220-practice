@@ -185,9 +185,11 @@ export function openExam(problems) {
     add(prompt,'p',p.description);
     const list = add(prompt,'ul');
     for (const constraint of p.constraints ?? []) add(list,'li',constraint);
-    for (const example of p.examples ?? []) {
-      add(prompt,'pre',inputText(example)+'\n'+(p.outputFile?'report.txt':'Output')+'\n'+example.output);
-      if(example.explanation)add(prompt,'p',example.explanation);
+    for (const [index, example] of (p.examples ?? []).entries()) {
+      const details = add(prompt,'details');
+      add(details,'summary','Example ' + (index + 1));
+      add(details,'pre',inputText(example)+'\n'+(p.outputFile?'report.txt':'Output')+'\n'+example.output);
+      if(example.explanation)add(details,'p',example.explanation);
     }
     fold(prompt,'Starter code',p.starter[q.lang]);
     const field = add(split,'label',languages[q.lang]+' answer');
