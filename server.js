@@ -11,7 +11,7 @@ function validText(value,limit){
 }
 
 export async function makeServer(port, launcher) {
-  const bundle = launcher ? await readFile('public/bundle.js') :
+  const bundle = launcher && !launcher.fromSource ? await readFile('public/bundle.js') :
     (await (await import('esbuild')).build({entryPoints:['app.js'],bundle:true,write:false,minify:true})).outputFiles[0].contents
   let busy=false
   const assets={'/exam.css':['exam.css','text/css'],'/debugger.css':['debugger.css','text/css'],'/api/prompt':['prompt.txt','text/plain'],'/':['public/index.html','text/html'],'/style.css':['public/style.css','text/css']}

@@ -1,10 +1,24 @@
-import {execFile} from 'node:child_process'
+import {existsSync} from 'node:fs'
+import {execFile, spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import {join} from 'node:path'
 import {makeServer} from './server.js'
 import {prepareRunner, runnerReady} from './setup-runner.js'
 
-const port = 4224
+const terminal = process.argv.includes('--dev')
+const fromSource = terminal && !existsSync('public/bundle.js')
+if (Number(process.versions.node.split('.')[0]) < 22) {
+  console.error('Install Node.js 24 from https://nodejs.org/ and reopen Terminal.')
+  process.exit(1)
+}
+if (fromSource && !existsSync('node_modules/esbuild/bin/esbuild')) {
+  console.log('Installing the browser dependencies from package-lock.json…')
+  const install = spawnSync(process.execPath,
+    [process.env.npm_execpath, 'ci', '--omit=dev', '--no-audit', '--no-fund'],
+    {stdio:'inherit'})
+  if (install.status !== 0) process.exit(1)
+}
+const port = terminal ? Number(process.env.PORT || 4220) : 4224
 const url = 'http://127.0.0.1:' + port
 let lastRequest = Date.now()
 let status = {state:'checking', message:'Checking code runner…'}
@@ -41,13 +55,13 @@ function openBrowser() {
 }
 
 const server = await makeServer(port, {
-  status:()=>status, start, check, touch:()=>{lastRequest=Date.now()}
+  fromSource, status:()=>status, start, check, touch:()=>{lastRequest=Date.now()}
 })
 try {
   server.listen(port,'127.0.0.1')
   await once(server,'listening')
   check()
-  setInterval(()=>{
+  if (!terminal) setInterval(()=>{
     if(status.state!=='installing' && Date.now()-lastRequest>30*60*1000) server.close()
   },60000).unref()
 } catch(error) {
@@ -56,4 +70,5 @@ try {
   if(response.headers.get('X-Practice-Launcher')!=='1') throw error
   await response.text()
 }
+if (terminal) console.log('CSE 220 Practice is running at '+url+'. Keep this terminal open.')
 openBrowser()

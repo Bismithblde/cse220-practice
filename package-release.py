@@ -1,6 +1,8 @@
 """Build release archives from local esbuild and the four precompiled Go launchers."""
 
 import hashlib
+import json
+import sys
 import plistlib
 import subprocess
 import tarfile
@@ -102,22 +104,46 @@ def package(target, checksums, files, stage):
     return output
 
 
-def main():
-    CACHE.mkdir(parents=True, exist_ok=True)
-    manifest = download("SHASUMS256.txt", MANIFEST_SHA256)
-    checksums = {name: digest for digest, name in
-                 (line.split() for line in manifest.read_text().splitlines())}
+def browser_files():
     files = {name: (ROOT / name).read_bytes() for name in FILES}
     files["public/bundle.js"] = subprocess.check_output([
         "node_modules/.bin/esbuild", "app.js", "--bundle", "--minify",
     ], cwd=ROOT)
+    return files
+
+
+def portable(files, stage):
+    # Only plain JS and runner sources. Node comes from the local installation.
+    output = stage / "CSE-220-Practice-Portable.zip"
+    prefix = "CSE 220 Practice/"
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            if name != "package.json":
+                archive.writestr(prefix + name, data)
+        archive.write(ROOT / "MAC.txt", prefix + "MAC.txt")
+        archive.writestr(prefix + "package.json", json.dumps({
+            "private": True, "type": "module", "scripts": {"dev": "node launcher.js --dev"}
+        }))
+    return output
+
+
+def main():
     DIST.mkdir(exist_ok=True)
+    files = browser_files()
+    if sys.argv[1:] == ["--portable"]:
+        print(portable(files, DIST))
+        return
+    CACHE.mkdir(parents=True, exist_ok=True)
+    manifest = download("SHASUMS256.txt", MANIFEST_SHA256)
+    checksums = {name: digest for digest, name in
+                 (line.split() for line in manifest.read_text().splitlines())}
     with TemporaryDirectory(dir=DIST) as tmp:
         stage = Path(tmp)
         with ThreadPoolExecutor(max_workers=4) as pool:
             builds = [pool.submit(package, target, checksums, files, stage)
                       for target in TARGETS]
             archives = [build.result() for build in builds]
+        archives.append(portable(files, stage))
         sums = stage / "SHA256SUMS"
         sums.write_text("".join(f"{sha256(p)}  {p.name}\n" for p in archives))
         for path in [*archives, sums]:

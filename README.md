@@ -2,6 +2,18 @@
 
 A single-user coding workspace for C17 and MIPS32. The C and MIPS lists share ten exercises. Each problem includes examples, progressive hints and a reference solution for each supported language.
 
+## Mac quick start
+
+Use the same `CSE-220-Practice-Portable.zip` on Intel and Apple Silicon. Install [Node.js 24](https://nodejs.org/) if needed. Extract the ZIP, Control-click the extracted folder in Finder and choose **New Terminal at Folder** under Services. Run this command and leave Terminal open.
+
+```sh
+npm run dev
+```
+
+The browser opens at [127.0.0.1:4220](http://127.0.0.1:4220). If prompted, click **Start setup**. Installing Podman may require administrator approval. The first setup needs internet and several minutes to start the Linux VM and build the GCC and MARS runner. You can edit code while it runs. Press Control-C to stop. Use the same folder and command next time to keep imported problems.
+
+The portable ZIP includes the browser bundle. The same command works from a source checkout and installs missing dependencies on first use. To build a portable ZIP from source, run `npm ci` and `python3 package-release.py --portable`.
+
 ## Desktop downloads
 
 [Download CSE 220 Practice for Windows, Mac or Linux](https://github.com/Bismithblde/cse220-practice/releases/latest). Extract the entire ZIP, open **CSE 220 Practice** and click **Start setup** if prompted. The launcher bundles Node and opens your browser at http://127.0.0.1:4224. Setup needs internet and may request administrator approval. After a Windows restart, reopen the app to resume setup.

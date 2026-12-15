@@ -1,0 +1,15 @@
+CSE 220 Practice for Apple Silicon and Intel Macs
+
+1. If you need Node.js, install Node.js 24 from https://nodejs.org/ first.
+2. Extract the ZIP. In Finder, Control-click the extracted folder and choose
+   New Terminal at Folder (sometimes under Services).
+3. Type npm run dev and press Return. Keep Terminal open while practicing.
+
+If the browser does not open, visit http://127.0.0.1:4220/
+Click Start setup if prompted. The app downloads Podman if needed, asks
+for administrator approval to install it, starts a Linux virtual machine,
+and builds the GCC and MARS runner. Allow several minutes and stay online.
+You can read questions and edit code while setup runs.
+
+Press Control-C in Terminal to stop the server. Repeat step 3 to reopen.
+Keep the extracted folder. Imported questions are stored inside it.
