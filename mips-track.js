@@ -67,7 +67,7 @@ export default [
     topic: 'Bytes and alignment',
     title: 'Read the Sensor Byte',
     difficulty: 'Easy',
-    description: 'Read one byte of a sensor word two ways.\n\nThe first line gives a signed 32-bit decimal integer. Store it in memory. The second line gives a byte index from 0 to 3. MARS stores the least significant byte first, so index 0 selects the lowest eight bits and index 3 selects the highest eight.\n\nUse byte loads to read the same byte as signed and unsigned. Print the signed decimal value first and the unsigned decimal value on the next line.',
+    description: `Read a word and byte index on separate lines. Index 0 is the least significant byte. Print the selected byte as signed, then unsigned, on separate lines.`,
     constraints: ['−2³¹ ≤ word ≤ 2³¹ − 1', '0 ≤ index ≤ 3', 'Store the word in memory and use byte loads.'],
     hints: [
       'A word spans four consecutive byte addresses. What is the address of byte index i?',
@@ -94,7 +94,7 @@ export default [
     topic: 'Strings',
     title: 'Clean Up a Radio Callsign',
     difficulty: 'Easy',
-    description: 'Convert a radio callsign to uppercase and count the letters you change.\n\nRead one line of ASCII text. Walk through the buffer one byte at a time, replacing each lowercase letter with its uppercase form in the same buffer. Leave uppercase letters, spaces, digits and punctuation unchanged.\n\nPrint the count on the first line and the updated callsign on the second. For an empty line, print 0 followed by a blank line.',
+    description: `Uppercase the lowercase ASCII letters in one line in place. Print the number changed, then the updated line on the next line.`,
     constraints: ['0 to 64 printable ASCII characters before the newline', 'Walk the buffer one byte at a time.'],
     hints: [
       'Read-string syscall 8 ends the buffer with a zero byte and can retain the newline.',
@@ -136,7 +136,7 @@ end_line:
     topic: 'Bit Manipulation',
     title: 'Patch a Telemetry Header',
     difficulty: 'Medium',
-    description: 'Change the channel in a 16-bit header without changing the adjustment or flags.\n\nRead the header on the first line and the new channel on the second. Bits 15–12 hold the channel, bits 11–6 hold a signed six-bit adjustment and bits 5–0 hold the flags.\n\nPrint the original adjustment as a signed decimal integer. Then replace only the top four bits and print the updated header as an unsigned decimal integer on the next line.',
+    description: `Read a 16-bit header and new channel on separate lines. Print bits 11–6 as a signed integer. Replace only bits 15–12 with the new channel and print the unsigned header on the next line.`,
     constraints: ['0 ≤ header ≤ 65535', '0 ≤ channel ≤ 15', 'The adjustment uses six-bit two’s complement.'],
     hints: [
       'To sign-extend the adjustment, first shift its sign bit (bit 11) into bit 31.',
@@ -162,7 +162,7 @@ end_line:
     topic: 'Calling conventions',
     title: 'Total the Scanner Readings',
     difficulty: 'Medium',
-    description: 'Find the total absolute error across all scanner readings.\n\nRead the record count, then that many signed decimal integers, one per line. Each record is an aligned 32-bit word. Its low 16 bits hold a signed measurement and its high 16 bits hold an unsigned reference.\n\nIn solve, loop over the records and pass each record’s address to a separate procedure. For each record, take the absolute value of the measurement minus the reference. Print the sum of these values, or 0 if there are no records.',
+    description: `Read n, then n words, one per line. In solve, pass each word’s address to a helper that returns the absolute difference between its signed low half and unsigned high half. Print the sum.`,
     constraints: ['0 ≤ record count ≤ 32', 'Input words are signed decimal 32-bit integers.', 'Preserve saved registers and restore the stack pointer when returning.'],
     hints: [
       'Each record occupies four bytes. Within it, the signed measurement is at offset 0 and the unsigned reference is at offset 2 in MARS.',
@@ -223,7 +223,7 @@ error_done:
     title: 'Flag Above-Average Lap Times',
     topic: 'Heap and floating point',
     difficulty: 'Medium',
-    description: 'Count how many laps took longer than the average lap time.\n\nThe first line gives the number of laps n. The starter passes n to solve in $a0. Inside solve, use syscall 9 to allocate an array on the heap. Read and store the next n times, one integer per line, in milliseconds.\n\nCompute the mean using single-precision floating point. Go through the array again and count only times strictly greater than the mean. Return the count in $v0 for the starter to print.',
+    description: `In solve, n is in $a0. Allocate an array with syscall 9 and read n lap times, one per line. Compute the single-precision mean and return the count strictly above it in $v0.`,
     constraints: ['1 ≤ n ≤ 64', '1 ≤ time ≤ 10000', 'Use a second pass over the stored array.'],
     hints: [
       'Allocate four bytes per reading. Keep n and the returned address safe while reusing $a0 and $v0 for syscalls.',
@@ -278,7 +278,7 @@ next_lap:
     topic: 'Instruction encoding',
     title: 'Encode a Branch Fixup',
     difficulty: 'Medium',
-    description: 'Encode a beq instruction that branches to a given address.\n\nRead four integers on separate lines in this order — the address of the beq, the target address, register number rs and register number rt.\n\nThe branch counts words from the next instruction. Subtract the address of the next instruction (beq address + 4) from the target and divide by 4. If the result is outside −32768 through 32767, print −1.\n\nOtherwise, put opcode 4 in bits 31–26, rs in bits 25–21, rt in bits 20–16 and the signed offset in bits 15–0. Print the resulting word in decimal.',
+    description: `Read PC, target, rs and rt, one per line. Encode beq rs, rt with word offset (target − PC − 4) / 4. Print the decimal instruction or -1 if the offset cannot fit in 16 signed bits.`,
     constraints: ['Both addresses are multiples of four between 0 and 16777216.', 'Register numbers are 0 through 31.', 'The beq opcode is 4.'],
     hints: [
       'The branch displacement is relative to the address after the beq instruction.',
@@ -315,7 +315,7 @@ fixup_done:`,
     topic: 'Datapath',
     title: 'Trace the Immediate Datapath',
     difficulty: 'Medium',
-    description: 'Find the register and value a single MIPS instruction tries to write.\n\nRead an encoded addiu or ori instruction as a decimal integer. The next line gives the signed decimal value of the source register rs. This value is 0 if rs is register 0.\n\nFor addiu, interpret the low 16 bits as a signed number, add it to the source value and keep the low 32 bits. For ori, fill the upper 16 bits with zeros and take the bitwise OR with the source value.\n\nPrint the destination register number rt, then the result as a signed decimal integer on the next line. Report the computed result even when rt is register 0 and the processor discards the write.',
+    description: `Read an encoded addiu or ori, then the value of rs on the next line. Print the rt register number and computed signed 32-bit result on separate lines, even for rt = 0.`,
     constraints: ['addiu has opcode 9 and ori has opcode 13.', 'The supplied rs value is a signed 32-bit integer.', 'addiu wraps modulo 2³².'],
     hints: [
       'Read the opcode from bits 31–26 and the destination register from bits 20–16.',
@@ -354,7 +354,7 @@ writeback_done:`,
     topic: 'Pipeline hazards',
     title: 'Count Load-Use Bubbles',
     difficulty: 'Hard',
-    description: 'Count how often an instruction must wait one cycle for a load to finish.\n\nRead the instruction count, then that many signed 32-bit decimal words, one integer per line. Each word encodes lw, addiu or addu. Assume a five-stage MIPS pipeline that runs instructions in order with full forwarding.\n\nCheck each lw and the instruction immediately after it. Count one stall if the load writes a nonzero register that the next instruction reads. Both lw and addiu read only rs. An addu reads both rs and rt.\n\nPrint the total stalls. Count a pair only once even if both sources match. An empty stream or a single instruction gives 0.',
+    description: `Read n, then n instructions, one per line. Count one stall per lw whose nonzero destination is read by the next instruction. lw and addiu read rs. addu reads rs and rt. Print the total.`,
     constraints: ['0 ≤ instruction count ≤ 32', 'Opcodes are 35 for lw, 9 for addiu, and 0 for addu (funct 33).', 'Words are entered as signed decimal 32-bit integers.'],
     hints: [
       'Use a register holding the previous load destination. Use zero when there is no relevant previous load.',
@@ -415,8 +415,10 @@ hazard_done:`,
     title: 'Run a Tiny MIPS Datapath',
     difficulty: 'Hard',
     exam: true,
-    description: 'Run a short MIPS program and report its final state.\n\nRead n followed by n signed decimal instruction words, one integer per line. Instructions occupy byte addresses 0, 4, 8 and so on through 4(n − 1). Start the program counter (PC) and all 32 registers at 0. Separate data memory holds two words at addresses 0 and 4, both initially 0.\n\nExecute one instruction per cycle. Decode the source register rs, register rt and the signed 16-bit immediate. Ignore writes to register 0.\n\nFor addiu (opcode 9), add the immediate to the value in rs and store the low 32 bits in rt.\n\nFor lw (35) and sw (43), add the immediate to the value in rs to get a data byte address. A load copies the word there into rt. A store copies the value in rt to that address.\n\nNormally the next PC is PC + 4. For beq (4), if rs and rt hold equal values, add 4 times the immediate to that next PC. Go directly to the target with no delay slot.\n\nStop when the PC leaves the instruction array or after 32 instructions, whichever happens first. Print four signed decimal integers on separate lines in this order — the number executed, register 2, the word at address 0 and the word at address 4.',
-    constraints: ['0 ≤ n ≤ 24', 'Only the four listed opcodes occur.', 'Every executed load or store uses effective data address 0 or 4.'],
+    description: `Read n, then n signed instruction words, one per line. Simulate addiu (9), lw (35), sw (43) and beq (4) without delay slots. Start PC, registers and data words at zero. Keep $zero fixed and wrap arithmetic to 32 bits.
+
+Stop after 32 instructions or when PC leaves the program. Print the execution count, $2, memory[0] and memory[4] as signed integers on separate lines.`,
+    constraints: ['0 ≤ n ≤ 24', 'Instructions start at byte 0, spaced 4 bytes apart.', 'Every executed load or store uses effective data address 0 or 4.'],
     hints: [
       'Keep the simulated register file and data memory in separate aligned arrays. A register number times four gives its byte offset in the register file.',
       'Represent PC as a byte offset into the instruction array. Advance it at fetch, then adjust it for a taken branch. A signed immediate can be recovered with sll followed by sra.',
