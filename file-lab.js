@@ -136,7 +136,13 @@ const outputDriver = String.raw`int main(int argc, char **argv) {
 
 export default [
   exercise(40, 'Open the streams',
-    'Implement open_files. Open source for reading and create destination for writing. Preserve an existing destination. On success, store both streams and return 1. On failure, close any stream you opened, set both outputs to NULL, and return 0.',
+    `The grade-report program starts with two filenames. One names the file of student grades that already exists. The other names the new report it will create. Your job in this stage is to open those two files so the rest of the program can use them.
+
+Write open_files. The source and destination arguments are filenames. The in and out arguments are addresses of the caller's FILE pointers. Open source for reading first, then create destination for writing. If destination already exists, leave it alone and treat that as an opening failure.
+
+If both opens succeed, assign the input stream to *in and the output stream to *out, then return 1. Leave both files open so the caller can use them. If either open fails, close any stream you successfully opened, set *in and *out to NULL, and return 0.
+
+For example, suppose input.txt exists and report.txt does not. Your function opens input.txt, creates report.txt, and returns 1. The supplied main then reads the first byte and writes a test line. You only write open_files.`,
     openFiles, '    (void)source;\n    (void)destination;\n    *in = NULL;\n    *out = NULL;\n    return 0;',
     String.raw`int main(int argc, char **argv) {
     if (argc != 3) return 1;
@@ -164,7 +170,11 @@ export default [
     ], ['Open the input first. A missing input should leave no new output.', 'The modes rb and wbx open binary streams. The x rejects an existing destination.', 'Only return live handles on success. If opening output fails, close input and clear its pointer.'],
     {constraints: ['The supplied main owns both streams after a successful call.']}),
   exercise(41, 'Read one student',
-    'Implement next_student. Read one line and parse it into student. Return 1 for a valid record, 0 for clean EOF, or -1 for a malformed record or read error. Leave the stream open.\n\nA record looks like Maya Chen|85 92 78.',
+    `The input file contains one student per line. A line such as Maya Chen|85 92 78 has a name on the left of the vertical bar and three grades on the right. The name can contain spaces.
+
+Write next_student. The caller gives you an open input stream and a pointer to a Student. Read one line from the stream. If it contains a valid record, fill student->name and student->grades, then return 1. For the example above, store Maya Chen and the grades 85, 92, and 78. The next call reads the following line.
+
+Return 0 if there is no next line because you reached the end of the file. A valid final line still counts even if it ends without a newline. Return -1 if reading fails or the line is malformed. A blank line, a missing grade, an extra field, or a grade outside 0–100 is malformed. Leave the input stream open. The supplied main repeatedly calls your function and displays what it read.`,
     readStudent, '    (void)in;\n    (void)student;\n    return -1;',
     String.raw`int main(int argc, char **argv) {
     if (argc != 2) return 1;
@@ -186,7 +196,11 @@ export default [
     ], ['Use fgets to keep each record separate. Check ferror if it returns NULL.', 'Strip CR and LF with strcspn. Split the name and grades at the first |.', 'Use strtol and its end pointer to check ranges and separators. After grade three, accept only optional spaces and the end of the string.'],
     {before: student, constraints: textRules}),
   exercise(42, 'Write the report',
-    'Implement write_report using next_student. Write Name,Average on the first line, then each student’s name and average with two digits after the decimal point. Return the number of student rows or -1 on a parse, read, or write failure. Leave both streams open.',
+    `Now turn the input records into a CSV report. Write write_report. It receives two open streams, in for the source data and out for the report. The supplied next_student function reads one record at a time and fills a Student for you.
+
+Write Name,Average followed by a newline. For each student, compute the average of their three grades and write one line with the name, a comma, and the average to two decimal places. For example, Maya Chen|85 92 78 becomes Maya Chen,85.00 in the report.
+
+Return the number of student rows written, excluding the header. An empty input file produces just the header and returns 0. If reading, parsing, or writing fails, return -1. Leave both streams open because the caller closes them.`,
     report, '    (void)in;\n    (void)out;\n    return -1;', outputDriver, [
       sample(records, 'Name,Average\nMaya Chen,85.00\nSam,91.33'),
       sample('', 'Name,Average'), sample('Jo|0 0 2', 'Name,Average\nJo,0.67'),
@@ -194,7 +208,11 @@ export default [
     ], ['Write the header once with fputs.', 'Loop while next_student returns 1. Divide by 3.0 to keep the fractional part.', 'Check fprintf for a negative result, and distinguish clean EOF from -1 when the loop ends.'],
     {before: student, after: readStudent + '\n', constraints: textRules, outputFile: true}),
   exercise(43, 'Scan and rewind',
-    'Implement count_lines. Count physical lines in in, including blank lines and a final line without LF. Return -1 on read or seek failure. On success, put the stream back at the beginning for a second pass.',
+    `Imagine you want to count the lines in the input file before processing it. After you finish counting, the report writer needs to read the same file from the beginning.
+
+Write count_lines. The caller gives you an open input stream positioned at the beginning. Read through it and count each newline as the end of a line. A blank line counts. If the file ends with some text after the last newline, count that final line too. An empty file has zero lines, and a newline at the very end does not create another line.
+
+For example, a file containing A, then a blank line, then B with no newline after it has three lines. Before returning 3, put the stream back at the beginning so the next read gets A. Return -1 if reading or moving back to the beginning fails. Leave the stream open.`,
     countLines, '    (void)in;\n    return -1;',
     String.raw`int main(int argc, char **argv) {
     if (argc != 2) return 1;
@@ -217,7 +235,11 @@ export default [
     ], ['Read with fgetc and store its result in an int.', 'Track the last byte read. Count the final line if it had data but no LF.', 'Check ferror, then use fseek(in, 0, SEEK_SET) and check its return. A successful seek clears EOF.'],
     {constraints: ['The supplied stream is seekable and starts at the beginning.']}),
   exercise(44, 'Back up the file',
-    'Implement copy_bytes. Copy the stream in blocks, including any zero bytes. Return 1 on success or 0 on read or write failure. Leave both streams open.',
+    `A backup should contain exactly the same bytes as the original file. That includes zero bytes, which can occur in binary files.
+
+Write copy_bytes. The caller gives you an open input stream and an open output stream. Read a block of bytes into a buffer, then write the bytes you actually read. Repeat until you reach the end of the input. For example, if there are only three bytes left and your buffer can hold more, write those three bytes.
+
+Return 1 if the entire copy succeeded, including when the input is empty. Return 0 if a read fails or a write fails to write all the requested bytes. Leave both streams open. The supplied driver includes a binary case that checks the copy byte for byte.`,
     copyBytes, '    (void)in;\n    (void)out;\n    return 0;',
     String.raw`int main(int argc, char **argv) {
     if (argc != 2) return 1;
@@ -263,7 +285,13 @@ export default [
     ], ['Use a byte array as your buffer. A block can contain zero bytes.', 'With item size 1, fread returns the byte count. Always pass that count to fwrite.', 'A short write fails the copy. After reading stops, use ferror to distinguish clean EOF from a read failure.'],
     {constraints: ['The supplied streams are open in binary mode. The driver checks exact bytes in the binary case.']}),
   exercise(45, 'Finish the command-line tool',
-    'Implement build_report using open_files and write_report. Close both streams even if writing fails. Return 1 only if the report was written and both streams closed successfully.\n\nIf processing or closing fails, remove the partial report and return 0. Return -1 if you cannot remove it. If opening fails, return 0 and leave existing files alone.',
+    `In this final stage, connect the pieces to make the whole report. Write build_report. It receives the input filename and the name of a new output file. The supplied open_files helper opens both streams, and write_report reads the grades and writes the CSV.
+
+If open_files fails, return 0. For example, if the report already exists, leave it untouched. If opening succeeds, call write_report, then close both streams. Close both even when write_report fails or the first close fails.
+
+Return 1 if the report was written successfully and both streams closed successfully. Otherwise, remove the report your call created because it might be incomplete. Return 0 if you removed it, or -1 if removal failed.
+
+For example, if the first student is valid and the second line is malformed, the output might already contain the header and one row. Your function should close both streams, remove that partial report, and return 0.`,
     buildReport, '    (void)source;\n    (void)destination;\n    return 0;',
     String.raw`int main(int argc, char **argv) {
     if (argc != 3) return 1;
