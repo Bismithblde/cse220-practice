@@ -25,7 +25,7 @@ FILES = (
     "exam.css", "debugger.css", "exam.js", "debugger.js", "study.js", "cheat-data.js",
     "c-track.js", "mips-track.js", "Trace.java", "trace.js",
     "launcher.js", "setup-runner.js", "server.js", "runner.js", "catalog.js",
-    "imports.js", "problems.js", "practical.js", "app.js", "editor.js",
+    "imports.js", "problems.js", "practical.js", "file-lab.js", "app.js", "editor.js",
     "import-ui.js", "package.json", "prompt.txt", "Containerfile", "run.sh",
     ".containerignore", "public/index.html", "public/style.css",
 )

@@ -52,6 +52,12 @@ Open [the workspace](http://127.0.0.1:4220). Setup downloads the [MARS 4.5 relea
 
 Use **Custom** to save named inputs, change individual arguments and try a missing file, an empty file or a final line without a newline. The three project stages use real command-line arguments and may provide an exact `input.txt` fixture. The case panel shows the command and file contents. Where a stage asks for `report.txt`, the judge checks that file after the program exits. After updating from 1.0, click **Start setup** to build the new runner image. For a source checkout run `npm run setup`.
 
+## Grade Report Lab
+
+In **Problem List**, choose **Grade Report Lab** as the topic. Start at Stage 1 and use the stage buttons to follow the six C exercises. Each stage supplies its driver and the helpers it depends on.
+
+Start by opening files safely, then read and validate student records and write a CSV report. The later stages cover seeking, byte-for-byte copies, and closing streams and cleaning up a partial report on error. Use **Custom** to try a missing file, an empty file, or a final line without a newline.
+
 ## Add your own problems
 
 1. Open **Import** and choose **Copy prompt**. Paste it into your preferred AI chat and add your request. For example, “Give me three medium problems on byte offsets, signed loads and stack frames. Ask about my weak spots first.”
